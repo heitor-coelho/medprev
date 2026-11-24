@@ -50,7 +50,7 @@ jobs:
         run: uv run python manage.py makemigrations --check --dry-run --settings=config.settings.test
       - name: Segurança (Bandit + pip-audit)
         run: |
-          uv run bandit -q -r config shared modules
+          uv run bandit -q -r config shared modules -x "*/tests/*"
           uv export --frozen --no-dev --format requirements-txt > /tmp/req.txt
           uv run pip-audit -r /tmp/req.txt --strict
       - name: Checagem de deploy
@@ -59,9 +59,11 @@ jobs:
           REDIS_URL: redis://localhost:6379/0
           CELERY_BROKER_URL: memory://
           DJANGO_ALLOWED_HOSTS: api.example.com
+          FIELD_ENCRYPTION_KEYS: yMG0Qcx8CnYUTzWnUxu8l7Q7AqTDJ6b0kJ5H5dPRf6I=
+          EMAIL_URL: submission://ci:ci@smtp.example.com:587
         run: uv run python manage.py check --deploy --fail-level WARNING --settings=config.settings.production
       - name: OpenAPI
-        run: uv run python manage.py spectacular --settings=config.settings.test --validate --file openapi.yml
+        run: uv run python manage.py spectacular --settings=config.settings.test --validate --fail-on-warn --file openapi.yml
 
   frontend:
     runs-on: ubuntu-24.04

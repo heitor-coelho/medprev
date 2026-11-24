@@ -70,6 +70,11 @@ def _redact_value(key: str, value: Any) -> Any:
     return value
 
 
+def redact_mapping(data: dict[str, Any]) -> dict[str, Any]:
+    """Versão sem dados pessoais de um dicionário (para auditoria e eventos)."""
+    return {str(k): _redact_value(str(k), v) for k, v in data.items()}
+
+
 _STANDARD_ATTRS = set(logging.LogRecord("", 0, "", 0, "", (), None).__dict__.keys()) | {
     "message",
     "asctime",

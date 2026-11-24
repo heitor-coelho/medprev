@@ -7,6 +7,8 @@ from pathlib import Path
 
 import environ
 
+from shared.utilities.mail import mailer_from_url
+
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
 env = environ.Env()
@@ -17,6 +19,20 @@ ALLOWED_HOSTS: list[str] = env.list("DJANGO_ALLOWED_HOSTS", default=[])
 CSRF_TRUSTED_ORIGINS: list[str] = env.list("DJANGO_CSRF_TRUSTED_ORIGINS", default=[])
 
 BRAND_NAME = env("BRAND_NAME", default="TetoMed")
+PANEL_BASE_URL = env("PANEL_BASE_URL", default="http://localhost:3000")
+
+# Chaves Fernet para criptografia de campo; a primeira cifra, todas decifram.
+FIELD_ENCRYPTION_KEYS: list[str] = env.list("FIELD_ENCRYPTION_KEYS")
+CLIENT_IP_HEADER: str | None = env("CLIENT_IP_HEADER", default=None)
+
+AUTH_USER_MODEL = "accounts.User"
+AUTHENTICATION_BACKENDS = ["modules.accounts.backends.EmailBackend"]
+PASSWORD_RESET_TIMEOUT = 60 * 60
+
+# E-mail (MAILERS do Django 6.1) a partir de EMAIL_URL:
+#   console://  |  smtp://host:1025  |  submission://user:senha@smtp-relay.brevo.com:587
+MAILERS = {"default": mailer_from_url(env("EMAIL_URL", default="console://"))}
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default=f"nao-responda@{BRAND_NAME.lower()}.com.br")
 
 DJANGO_APPS = [
     "django.contrib.admin",
@@ -150,7 +166,12 @@ REST_FRAMEWORK = {
         "rest_framework.throttling.AnonRateThrottle",
         "rest_framework.throttling.UserRateThrottle",
     ],
-    "DEFAULT_THROTTLE_RATES": {"anon": "30/minute", "user": "600/minute"},
+    "DEFAULT_THROTTLE_RATES": {
+        "anon": "30/minute",
+        "user": "600/minute",
+        "auth": "10/minute",
+    },
+    "EXCEPTION_HANDLER": "shared.infrastructure.api.exception_handler",
 }
 
 SPECTACULAR_SETTINGS = {

@@ -24,10 +24,23 @@ docker compose up --build
 | Serviço | Endereço |
 | --- | --- |
 | Frontend | http://localhost:3000 |
+| Painel | http://localhost:3000/painel |
 | API (health) | http://localhost:8000/health/live/ |
 | Documentação da API | http://localhost:8000/api/v1/docs/ |
 | RabbitMQ (gestão) | http://localhost:15672 |
 | Mailpit (e-mails de teste) | http://localhost:8025 |
+
+Primeiro acesso (cria a organização e o administrador; o link para definir a senha
+aparece no Mailpit em http://localhost:8025):
+
+```bash
+docker compose exec api python manage.py migrate
+docker compose exec api python manage.py bootstrap_admin \
+  --org-name "Operação" --email voce@exemplo.com --name "Seu Nome"
+```
+
+Depois entre em http://localhost:3000/painel/login. No primeiro login o painel pede para
+configurar a verificação em duas etapas (app autenticador).
 
 Sem Docker, só o backend:
 

@@ -1,6 +1,7 @@
 """Fronteiras do modular monolith (ADR-001).
 
 Um módulo só pode importar de outro módulo pelos arquivos `public.py` e `events.py`.
+Testes e migrations ficam de fora da regra.
 """
 
 import ast
@@ -26,7 +27,10 @@ def _imports(path: Path) -> list[str]:
 def test_modules_only_use_public_contracts_of_other_modules():
     violations: list[str] = []
     for file in MODULES_DIR.rglob("*.py"):
-        own = file.relative_to(MODULES_DIR).parts[0]
+        rel = file.relative_to(MODULES_DIR).parts
+        if "tests" in rel or "migrations" in rel:
+            continue  # testes podem inspecionar internals; migrations são geradas
+        own = rel[0]
         for name in _imports(file):
             parts = name.split(".")
             if len(parts) < 3 or parts[0] != "modules" or parts[1] == own:

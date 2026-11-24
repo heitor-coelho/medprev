@@ -10,6 +10,8 @@ os.environ.setdefault("DJANGO_SECRET_KEY", "test-only-not-secret")
 os.environ.setdefault("DATABASE_URL", "sqlite://:memory:")
 os.environ.setdefault("REDIS_URL", "redis://localhost:6379/15")
 os.environ.setdefault("CELERY_BROKER_URL", "memory://")
+# Chave só para testes (gerada com Fernet.generate_key()).
+os.environ.setdefault("FIELD_ENCRYPTION_KEYS", "yMG0Qcx8CnYUTzWnUxu8l7Q7AqTDJ6b0kJ5H5dPRf6I=")
 
 from .base import *
 

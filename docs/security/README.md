@@ -9,4 +9,15 @@ Resumo da estratégia (seção 8 do documento de arquitetura). Itens já impleme
 - Health check de prontidão sem vazamento de detalhes internos.
 - CI: Bandit, pip-audit, npm audit, Gitleaks, `check --deploy`.
 
-Próximos: MFA e RBAC (Sprint 2), outbox e idempotência (Sprint 3), consentimento (Sprint 4).
+Sprint 2:
+
+- Login em duas etapas: senha e depois TOTP. A sessão só é autenticada após o MFA, obrigatório para todos.
+- Segredo TOTP cifrado no banco (Fernet com rotação de chaves); código não pode ser reutilizado (anti-replay).
+- Bloqueio de 15 minutos após 5 falhas, por e-mail e por IP; respostas iguais para e-mail inexistente.
+- Senhas com scrypt, mínimo de 12 caracteres; troca de senha derruba as outras sessões.
+- Redefinição de senha por link de 1 hora, sem revelar se o e-mail existe.
+- RBAC por papel (ADMIN, OPERATOR, LAWYER, ANALYST) sempre dentro da organização ativa; perda de vínculo corta o acesso na hora.
+- Auditoria append-only: bloqueada no ORM e por trigger no PostgreSQL (UPDATE, DELETE, TRUNCATE). E-mails aparecem só como impressão digital HMAC.
+- O navegador fala só com o frontend; /api é repassado ao Django (mesma origem, sem CORS, cookie HttpOnly).
+
+Próximos: outbox e idempotência (Sprint 3), consentimento (Sprint 4).

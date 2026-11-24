@@ -1,0 +1,110 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: apps/backend
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_DB: medprev
+          POSTGRES_USER: medprev
+          POSTGRES_PASSWORD: ci-only
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U medprev" --health-interval 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://medprev:ci-only@localhost:5432/medprev
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.14"
+          enable-cache: true
+      - name: Instalar dependências
+        run: uv sync --frozen
+      - name: Lint
+        run: uv run ruff check . && uv run ruff format --check .
+      - name: Type checking
+        run: uv run mypy .
+      - name: Fronteiras entre módulos
+        run: uv run lint-imports
+      - name: Testes (PostgreSQL real)
+        run: uv run pytest --cov --cov-report=term-missing
+      - name: Migrations pendentes
+        run: uv run python manage.py makemigrations --check --dry-run --settings=config.settings.test
+      - name: Segurança (Bandit + pip-audit)
+        run: |
+          uv run bandit -q -r config shared modules
+          uv export --frozen --no-dev --format requirements-txt > /tmp/req.txt
+          uv run pip-audit -r /tmp/req.txt --strict
+      - name: Checagem de deploy
+        env:
+          DJANGO_SECRET_KEY: ci-${{ github.run_id }}-not-a-real-secret-value-for-checks-only
+          REDIS_URL: redis://localhost:6379/0
+          CELERY_BROKER_URL: memory://
+          DJANGO_ALLOWED_HOSTS: api.example.com
+        run: uv run python manage.py check --deploy --fail-level WARNING --settings=config.settings.production
+      - name: OpenAPI
+        run: uv run python manage.py spectacular --settings=config.settings.test --validate --file openapi.yml
+
+  frontend:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: apps/frontend
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/frontend/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - name: Lint
+        run: npm run lint
+      - name: Type checking
+        run: npm run typecheck
+      - name: Build
+        run: npm run build
+      - name: Auditoria de dependências
+        run: npm audit --omit=dev --audit-level=high
+
+  secrets:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      # Contas de organização precisam da licença gratuita em secrets.GITLEAKS_LICENSE.
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
+
+  images:
+    runs-on: ubuntu-24.04
+    needs: [backend, frontend]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - name: Build multi-arch (sem push)
+        run: |
+          docker buildx build --platform linux/amd64,linux/arm64 -f infrastructure/docker/backend.Dockerfile --target production .
+          docker buildx build --platform linux/amd64,linux/arm64 -f infrastructure/docker/frontend.Dockerfile --target production .

@@ -74,7 +74,8 @@ django_settings_module = "config.settings.test"
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "config.settings.test"
 python_files = ["test_*.py"]
-addopts = "-ra --strict-markers"
+# --ds vence a variável de ambiente DJANGO_SETTINGS_MODULE (que no container aponta para development).
+addopts = "-ra --strict-markers --ds=config.settings.test"
 
 [tool.coverage.run]
 source = ["config", "shared", "modules"]

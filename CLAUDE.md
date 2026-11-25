@@ -55,10 +55,26 @@ docker compose up --build
 docker compose exec api python manage.py bootstrap_admin --org-name X --email Y --name Z
 ```
 
+### No Windows do Heitor (sem Python nem node_modules no host)
+
+Rode tudo dentro dos containers:
+
+```bash
+docker compose exec -T api pytest -q -p no:cacheprovider                                  # PostgreSQL
+docker compose exec -T -e DATABASE_URL=sqlite://:memory: api pytest -q -p no:cacheprovider  # SQLite
+docker compose exec -T api sh -c 'ruff check . && ruff format --check . && mypy . && lint-imports && bandit -q -r config shared modules -x "*/tests/*"'
+docker compose exec -T frontend sh -c 'npm run lint && npm run typecheck && npm run build'
+```
+
+- A porta 3000 costuma estar ocupada por outro projeto: o `.env` local usa `FRONTEND_PORT=3001`
+  e `PANEL_BASE_URL=http://localhost:3001` (o CSRF de desenvolvimento segue `PANEL_BASE_URL`).
+- Se o RabbitMQ não subir com `.erlang.cookie: eacces`, o cookie do volume ficou com dono root:
+  `docker run --rm -v medprev_rabbitmq_data:/v alpine chown 100:101 /v/.erlang.cookie`.
+
 ## Status
 
 - Sprint 1 (fundação) e Sprint 2 (login com MFA, RBAC, organizações, auditoria): concluídas, 63 testes.
-- `docker compose up` ainda não foi executado de ponta a ponta; validar primeiro.
+- `docker compose up --build` validado de ponta a ponta em 24/11/2026 (Windows, Docker Desktop 29): 8 serviços saudáveis, migrações e `bootstrap_admin` ok.
 
 ## Próximas sprints
 

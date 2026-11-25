@@ -33,7 +33,7 @@ services:
 
   celery_beat:
     <<: *backend
-    command: celery -A config beat -l info
+    command: celery -A config beat -l info -s /tmp/celerybeat-schedule
 
   frontend:
     build:
@@ -41,7 +41,7 @@ services:
       dockerfile: infrastructure/docker/frontend.Dockerfile
       target: dev
     env_file: .env
-    ports: ["3000:3000"]
+    ports: ["${FRONTEND_PORT:-3000}:3000"]
     volumes:
       - ./apps/frontend:/app
       - /app/node_modules

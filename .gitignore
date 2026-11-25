@@ -16,3 +16,6 @@ out/
 coverage/
 .DS_Store
 *.log
+
+# Agenda local do Celery Beat
+celerybeat-schedule*

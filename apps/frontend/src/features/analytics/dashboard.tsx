@@ -84,7 +84,7 @@ export function Dashboard() {
         <div className="grid gap-5">
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
             <Kpi label="Leads" value={num(data.o.leads)} />
-            <Kpi label="Encaminhados ao escritório" value={num(data.o.forwarded)} />
+            <Kpi label="Enviados ao consultor" value={num(data.o.forwarded)} />
             <Kpi label="Visitas ao site" value={num(data.o.visits)} />
             <Kpi label="Conversão visita → lead" value={data.o.visit_to_lead === null ? "—" : `${String(data.o.visit_to_lead).replace(".", ",")}%`} />
             <Kpi label="Custo por lead" value={brl(data.o.cost_per_lead)} hint={Number(data.o.spend) > 0 ? `${brl(data.o.spend)} investidos` : "Lance o investimento nas campanhas"} />

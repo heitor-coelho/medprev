@@ -70,6 +70,21 @@ def _redact_value(key: str, value: Any) -> Any:
     return value
 
 
+def find_sensitive_keys(data: Any, prefix: str = "") -> list[str]:
+    """Caminhos de chaves que indicam dado pessoal (ex.: "contato.email")."""
+    found: list[str] = []
+    if isinstance(data, dict):
+        for key, value in data.items():
+            path = f"{prefix}{key}"
+            if str(key).lower() in _SENSITIVE_KEYS:
+                found.append(path)
+            found.extend(find_sensitive_keys(value, f"{path}."))
+    elif isinstance(data, list | tuple):
+        for item in data:
+            found.extend(find_sensitive_keys(item, prefix))
+    return found
+
+
 def redact_mapping(data: dict[str, Any]) -> dict[str, Any]:
     """Versão sem dados pessoais de um dicionário (para auditoria e eventos)."""
     return {str(k): _redact_value(str(k), v) for k, v in data.items()}

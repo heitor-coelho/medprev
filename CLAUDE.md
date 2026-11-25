@@ -23,6 +23,11 @@ a análise jurídica.
   remuneração ainda não foi validado (Estatuto da Advocacia, art. 34, III e IV).
 - Nenhum dado pessoal em log (CPF, NIT, e-mail, telefone, tokens). Use `shared/utilities/logging.py`.
 - Auditoria só via `modules.audit.public.record`.
+- Evento de domínio só via `shared.infrastructure.outbox.service.publish_event`, dentro de
+  `transaction.atomic()`, com payload sem dados pessoais (é verificado). Consumidores em
+  `<módulo>/handlers.py` com `@event_handler`. Tarefas pelo nome com
+  `shared.infrastructure.celery_adapters.enqueue_on_commit`, nunca `.delay()` direto.
+- POST público novo leva `@idempotent` (`shared.infrastructure.idempotency.decorators`).
 
 ## Arquitetura
 
@@ -73,13 +78,13 @@ docker compose exec -T frontend sh -c 'npm run lint && npm run typecheck && npm 
 
 ## Status
 
-- Sprint 1 (fundação) e Sprint 2 (login com MFA, RBAC, organizações, auditoria): concluídas, 63 testes.
+- Sprint 1 (fundação) e Sprint 2 (login com MFA, RBAC, organizações, auditoria): concluídas.
+- Sprint 3 (outbox, consumidores idempotentes, Idempotency-Key, portas EventPublisher/TaskRunner):
+  concluída, 86 testes. Validada com RabbitMQ real, inclusive com o broker fora do ar.
 - `docker compose up --build` validado de ponta a ponta em 24/11/2026 (Windows, Docker Desktop 29): 8 serviços saudáveis, migrações e `bootstrap_admin` ok.
 
 ## Próximas sprints
 
-3. Transactional Outbox (`outbox_event`, relay Celery Beat com `SKIP LOCKED`, consumidores
-   idempotentes via `processed_event`, retry com backoff, DLQ) e `Idempotency-Key` nos POST públicos.
 4. Consentimento (textos versionados, registro append-only por finalidade e canal, revogação) e
    campanhas com aprovação jurídica.
 5. Landing pública, formulário com caixas separadas e desmarcadas, UTM/atribuição, anti-spam.

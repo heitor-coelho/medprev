@@ -49,3 +49,14 @@ def test_audit_endpoint_is_admin_only_and_scoped(make_org, make_member, client_f
     actions = [row["action"] for row in client_for(admin_a).get("/api/v1/audit/").json()["results"]]
     assert "evento.a" in actions
     assert "evento.b" not in actions
+
+
+def test_dead_outbox_event_is_audited():
+    from shared.infrastructure.outbox.models import OutboxEvent
+    from shared.infrastructure.outbox.signals import event_dead
+
+    event_dead.send(sender=OutboxEvent, event_id="ev-1", event_type="crm.lead_created", attempts=10)
+    log = AuditLog.objects.get(action="outbox.event_dead")
+    assert log.entity_type == "outbox_event"
+    assert log.entity_id == "ev-1"
+    assert log.metadata == {"event_type": "crm.lead_created", "attempts": 10}

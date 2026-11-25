@@ -22,7 +22,13 @@ BODIES = {
 }
 
 
-@shared_task(autoretry_for=(OSError,), retry_backoff=True, retry_backoff_max=600, max_retries=5)
+@shared_task(
+    name="accounts.send_password_email",
+    autoretry_for=(OSError,),
+    retry_backoff=True,
+    retry_backoff_max=600,
+    max_retries=5,
+)
 def send_password_email(user_id: str, uid: str, token: str, purpose: str) -> None:
     user = User.objects.filter(pk=user_id, is_active=True).first()
     if user is None:

@@ -47,6 +47,8 @@ THIRD_PARTY_APPS = [
     "drf_spectacular",
 ]
 LOCAL_APPS = [
+    "shared.infrastructure.outbox",
+    "shared.infrastructure.idempotency",
     "modules.accounts",
     "modules.organizations",
     "modules.audit",
@@ -194,6 +196,27 @@ CELERY_TASK_DEFAULT_QUEUE = "default"
 CELERY_TASK_DEFAULT_QUEUE_TYPE = "quorum"
 CELERY_BROKER_TRANSPORT_OPTIONS = {"confirm_publish": True}
 CELERY_TIMEZONE = TIME_ZONE
+CELERY_BEAT_SCHEDULE = {
+    "outbox-relay": {
+        "task": "outbox.relay",
+        "schedule": env.float("OUTBOX_RELAY_INTERVAL_SECONDS", default=5.0),
+        # Se o worker estiver atrasado, descarta execuções velhas em vez de acumular.
+        "options": {"expires": 30},
+    },
+    "idempotency-purge": {"task": "idempotency.purge_expired", "schedule": 60 * 60},
+}
+
+# Portas assíncronas (ADR-004): troque a implementação sem mexer nos módulos.
+EVENT_PUBLISHER = "shared.infrastructure.celery_adapters.CeleryEventPublisher"
+TASK_RUNNER = "shared.infrastructure.celery_adapters.CeleryTaskRunner"
+
+# Outbox (ADR-003): backoff exponencial com jitter e descarte após N tentativas.
+OUTBOX_BATCH_SIZE = env.int("OUTBOX_BATCH_SIZE", default=100)
+OUTBOX_MAX_ATTEMPTS = env.int("OUTBOX_MAX_ATTEMPTS", default=10)
+OUTBOX_BACKOFF_BASE_SECONDS = 5
+OUTBOX_BACKOFF_MAX_SECONDS = 60 * 60
+
+IDEMPOTENCY_TTL_SECONDS = 24 * 60 * 60
 
 LOGGING_LEVEL = env("LOG_LEVEL", default="INFO")
 LOGGING = {

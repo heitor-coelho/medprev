@@ -20,10 +20,12 @@ from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 
 from modules.audit.public import record
 from shared.exceptions import DomainError, PermissionDeniedError
+from shared.infrastructure.celery_adapters import enqueue_on_commit
 from shared.infrastructure.request import client_ip
 
 from .models import ACTIVE_MEMBERSHIP, Membership, User
 
+ACCESS_LINK_EMAIL_TASK = "accounts.send_password_email"
 MAX_FAILURES = 5
 LOCK_SECONDS = 15 * 60
 MFA_PENDING_SECONDS = 5 * 60
@@ -250,12 +252,9 @@ def request_password_reset(request: HttpRequest, email: str) -> None:
 
 
 def send_password_link(user: User, purpose: str) -> None:
-    from .tasks import send_password_email
-
     uid = urlsafe_base64_encode(force_bytes(user.pk))
     token = default_token_generator.make_token(user)
-    user_id = str(user.pk)
-    transaction.on_commit(lambda: send_password_email.delay(user_id, uid, token, purpose))
+    enqueue_on_commit(ACCESS_LINK_EMAIL_TASK, str(user.pk), uid, token, purpose)
 
 
 def confirm_password_reset(request: HttpRequest, uid: str, token: str, new_password: str) -> None:

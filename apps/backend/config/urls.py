@@ -4,7 +4,9 @@ from django.urls import URLPattern, URLResolver, include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularRedocView
 
 from modules.accounts.api.urls import auth_urlpatterns, users_urlpatterns
+from modules.acquisition import api as acquisition_api
 from modules.audit.api import AuditLogListView
+from modules.consent import api as consent_api
 from modules.organizations.api import CurrentOrganizationView
 from shared.infrastructure.health.views import liveness, readiness
 
@@ -13,6 +15,41 @@ api_v1: list[URLPattern | URLResolver] = [
     path("users/", include(users_urlpatterns)),
     path("organizations/current/", CurrentOrganizationView.as_view(), name="organization-current"),
     path("audit/", AuditLogListView.as_view(), name="audit"),
+    path("consent-texts/", consent_api.ConsentTextListCreateView.as_view(), name="consent-texts"),
+    path(
+        "consent-texts/<uuid:pk>/approve/",
+        consent_api.ConsentTextApproveView.as_view(),
+        name="consent-text-approve",
+    ),
+    path("consents/", consent_api.ConsentListCreateView.as_view(), name="consents"),
+    path(
+        "consents/preferences/<str:token>/",
+        consent_api.PreferencesView.as_view(),
+        name="consent-preferences",
+    ),
+    path("consents/<uuid:pk>/", consent_api.ConsentDetailView.as_view(), name="consent-detail"),
+    path(
+        "consents/<uuid:pk>/revoke/", consent_api.ConsentRevokeView.as_view(), name="consent-revoke"
+    ),
+    path("campaigns/", acquisition_api.CampaignListCreateView.as_view(), name="campaigns"),
+    path(
+        "campaigns/<uuid:pk>/", acquisition_api.CampaignDetailView.as_view(), name="campaign-detail"
+    ),
+    path(
+        "campaigns/<uuid:pk>/submit/",
+        acquisition_api.CampaignSubmitView.as_view(),
+        name="campaign-submit",
+    ),
+    path(
+        "campaigns/<uuid:pk>/approve/",
+        acquisition_api.CampaignApproveView.as_view(),
+        name="campaign-approve",
+    ),
+    path(
+        "campaigns/<uuid:pk>/archive/",
+        acquisition_api.CampaignArchiveView.as_view(),
+        name="campaign-archive",
+    ),
     path("schema/", SpectacularAPIView.as_view(), name="schema"),
     path("docs/", SpectacularRedocView.as_view(url_name="schema"), name="redoc"),
 ]

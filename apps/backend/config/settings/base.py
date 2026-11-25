@@ -182,6 +182,10 @@ SPECTACULAR_SETTINGS = {
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "SCHEMA_PATH_PREFIX": "/api/v1",
+    "ENUM_NAME_OVERRIDES": {
+        "ConsentChannelEnum": "modules.consent.models.Channel",
+        "CampaignChannelEnum": "modules.acquisition.models.Campaign.Channel",
+    },
 }
 
 # Celery + RabbitMQ (ADR-003/004).

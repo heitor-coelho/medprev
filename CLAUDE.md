@@ -27,6 +27,13 @@ a análise jurídica.
   `transaction.atomic()`, com payload sem dados pessoais (é verificado). Consumidores em
   `<módulo>/handlers.py` com `@event_handler`. Tarefas pelo nome com
   `shared.infrastructure.celery_adapters.enqueue_on_commit`, nunca `.delay()` direto.
+- Consentimento só via `modules.consent.public` (`grant`, `revoke`, `active_grant`). Toda comunicação
+  precisa do registro retornado por `active_grant`; sem ele, não envia. Texto de autorização só vale
+  aprovado por advogado, e texto aprovado nunca muda (nova versão).
+- Atribuição de origem só conta campanha de `modules.acquisition.public.approved_campaign`
+  (aprovada por advogado e sem alteração depois da aprovação).
+- Tabela append-only nova: herde `shared.infrastructure.append_only.AppendOnlyModel` e adicione
+  `append_only_trigger("tabela")` na migration.
 - POST público novo leva `@idempotent` (`shared.infrastructure.idempotency.decorators`).
 
 ## Arquitetura
@@ -80,13 +87,13 @@ docker compose exec -T frontend sh -c 'npm run lint && npm run typecheck && npm 
 
 - Sprint 1 (fundação) e Sprint 2 (login com MFA, RBAC, organizações, auditoria): concluídas.
 - Sprint 3 (outbox, consumidores idempotentes, Idempotency-Key, portas EventPublisher/TaskRunner):
-  concluída, 86 testes. Validada com RabbitMQ real, inclusive com o broker fora do ar.
+  concluída. Validada com RabbitMQ real, inclusive com o broker fora do ar.
+- Sprint 4 (consentimento versionado e append-only, link do titular, campanhas com aprovação
+  jurídica presa ao conteúdo): concluída, 112 testes.
 - `docker compose up --build` validado de ponta a ponta em 24/11/2026 (Windows, Docker Desktop 29): 8 serviços saudáveis, migrações e `bootstrap_admin` ok.
 
 ## Próximas sprints
 
-4. Consentimento (textos versionados, registro append-only por finalidade e canal, revogação) e
-   campanhas com aprovação jurídica.
 5. Landing pública, formulário com caixas separadas e desmarcadas, UTM/atribuição, anti-spam.
 6–7. CRM (pipeline de 13 estágios, Kanban), questionário preliminar, encaminhamento ao escritório.
 8–9. Documentos (upload pré-assinado, antivírus, URLs de 60 s) e comunicação (WhatsApp Cloud API

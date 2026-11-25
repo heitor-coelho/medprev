@@ -172,6 +172,7 @@ REST_FRAMEWORK = {
         "anon": "30/minute",
         "user": "600/minute",
         "auth": "10/minute",
+        "lead_form": env("LEAD_FORM_RATE", default="10/hour"),
     },
     "EXCEPTION_HANDLER": "shared.infrastructure.api.exception_handler",
 }
@@ -221,6 +222,11 @@ OUTBOX_BACKOFF_BASE_SECONDS = 5
 OUTBOX_BACKOFF_MAX_SECONDS = 60 * 60
 
 IDEMPOTENCY_TTL_SECONDS = 24 * 60 * 60
+
+# Formulário público do site (Sprint 5). A organização dona do site recebe os leads.
+PUBLIC_ORGANIZATION_ID = env("PUBLIC_ORGANIZATION_ID", default="")
+LEAD_FORM_MIN_SECONDS = env.int("LEAD_FORM_MIN_SECONDS", default=3)
+LEAD_FORM_MAX_AGE_SECONDS = 2 * 60 * 60
 
 LOGGING_LEVEL = env("LOG_LEVEL", default="INFO")
 LOGGING = {

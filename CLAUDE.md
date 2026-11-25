@@ -65,6 +65,7 @@ npm run lint && npm run typecheck && npm run build
 # tudo
 docker compose up --build
 docker compose exec api python manage.py bootstrap_admin --org-name X --email Y --name Z
+docker compose exec api python manage.py seed_consent_texts --org-id <id>   # rascunhos p/ o advogado
 ```
 
 ### No Windows do Heitor (sem Python nem node_modules no host)
@@ -89,12 +90,16 @@ docker compose exec -T frontend sh -c 'npm run lint && npm run typecheck && npm 
 - Sprint 3 (outbox, consumidores idempotentes, Idempotency-Key, portas EventPublisher/TaskRunner):
   concluída. Validada com RabbitMQ real, inclusive com o broker fora do ar.
 - Sprint 4 (consentimento versionado e append-only, link do titular, campanhas com aprovação
-  jurídica presa ao conteúdo): concluída, 112 testes.
+  jurídica presa ao conteúdo): concluída.
+- Sprint 5 (landing v3 real, formulário público com lead cifrado, autorizações com os textos
+  aprovados, atribuição por campanha aprovada, anti-spam, páginas de privacidade e de
+  autorizações): concluída, 125 testes. O formulário só abre depois que o advogado aprovar os 4
+  textos (`seed_consent_texts` cria os rascunhos). Corrigido: frontend no Docker agora repassa
+  /api para o serviço `api` (API_INTERNAL_URL).
 - `docker compose up --build` validado de ponta a ponta em 24/11/2026 (Windows, Docker Desktop 29): 8 serviços saudáveis, migrações e `bootstrap_admin` ok.
 
 ## Próximas sprints
 
-5. Landing pública, formulário com caixas separadas e desmarcadas, UTM/atribuição, anti-spam.
 6–7. CRM (pipeline de 13 estágios, Kanban), questionário preliminar, encaminhamento ao escritório.
 8–9. Documentos (upload pré-assinado, antivírus, URLs de 60 s) e comunicação (WhatsApp Cloud API
    oficial, e-mail, webhooks assinados, `CommunicationGateway` com bloqueio por consentimento).

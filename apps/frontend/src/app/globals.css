@@ -1,14 +1,45 @@
 @import "tailwindcss";
 
+/* Identidade v3 (docs/design/pesquisa-referencias.md): fundo branco, uma cor de marca,
+   laranja só para "acima do teto". */
 @theme {
-  --color-brand-50: #eef5fb;
+  --color-brand-50: #eaf2fa;
   --color-brand-100: #d6e6f4;
-  --color-brand-700: #1d4f7c;
-  --color-brand-800: #163d61;
-  --color-brand-900: #0f2a44;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --color-brand-700: #0f4c81;
+  --color-brand-800: #0a3459;
+  --color-brand-900: #13212f;
+  --color-ink: #13212f;
+  --color-muted: #55657a;
+  --color-line: #dce4ee;
+  --color-soft: #f5f8fb;
+  --color-signal: #d9582b;
+  --color-ok: #1f7a5a;
+  --font-sans:
+    var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
 body {
-  @apply bg-white text-slate-900;
+  @apply bg-white text-ink;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+:focus-visible {
+  outline: 3px solid #f2a541;
+  outline-offset: 2px;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
 }

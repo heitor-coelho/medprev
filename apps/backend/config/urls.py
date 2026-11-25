@@ -7,6 +7,7 @@ from modules.accounts.api.urls import auth_urlpatterns, users_urlpatterns
 from modules.acquisition import api as acquisition_api
 from modules.audit.api import AuditLogListView
 from modules.consent import api as consent_api
+from modules.crm import api as crm_api
 from modules.organizations.api import CurrentOrganizationView
 from shared.infrastructure.health.views import liveness, readiness
 
@@ -31,6 +32,8 @@ api_v1: list[URLPattern | URLResolver] = [
     path(
         "consents/<uuid:pk>/revoke/", consent_api.ConsentRevokeView.as_view(), name="consent-revoke"
     ),
+    path("leads/form/", crm_api.LeadFormView.as_view(), name="lead-form"),
+    path("leads/", crm_api.LeadCreateView.as_view(), name="leads"),
     path("campaigns/", acquisition_api.CampaignListCreateView.as_view(), name="campaigns"),
     path(
         "campaigns/<uuid:pk>/", acquisition_api.CampaignDetailView.as_view(), name="campaign-detail"

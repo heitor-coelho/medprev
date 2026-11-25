@@ -41,6 +41,11 @@ services:
       dockerfile: infrastructure/docker/frontend.Dockerfile
       target: dev
     env_file: .env
+    environment:
+      # Dentro do container, "localhost" é o próprio frontend: o /api vai para o serviço api.
+      API_INTERNAL_URL: http://api:8000
+    depends_on:
+      api: { condition: service_healthy }
     ports: ["${FRONTEND_PORT:-3000}:3000"]
     volumes:
       - ./apps/frontend:/app

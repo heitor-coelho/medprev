@@ -1,29 +1,106 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Container } from "@/components/ui/container";
+import { BrandMark } from "@/components/site/brand-mark";
+import { wrap } from "@/components/site/wrap";
 import { brand } from "@/lib/brand";
+
+const nav = [
+  { href: "/#para-quem", label: "Para quem é" },
+  { href: "/#teto", label: "O teto do INSS" },
+  { href: "/#como-funciona", label: "Como funciona" },
+  { href: "/#duvidas", label: "Dúvidas" },
+];
 
 export default function PublicLayout({ children }: { children: ReactNode }) {
   return (
     <>
-      <header className="border-b border-slate-200">
-        <Container>
-          <div className="flex h-16 items-center justify-between">
-            <Link href="/" className="text-lg font-semibold text-brand-900">
-              {brand.name}
+      <div className="bg-brand-800 text-[13.5px] text-[#CFE0F1]">
+        <div className={`${wrap} py-2`}>
+          Análise jurídica feita por advogados especializados. Seus dados protegidos pela LGPD.
+        </div>
+      </div>
+
+      <header className="sticky top-0 z-30 border-b border-line bg-white">
+        <div className={`${wrap} flex min-h-[76px] items-center justify-between gap-6`}>
+          <Link
+            href="/"
+            className="flex items-center gap-2.5 text-[22px] font-extrabold tracking-tight text-ink"
+          >
+            <BrandMark />
+            {brand.name}
+          </Link>
+          <nav aria-label="Principal" className="flex items-center gap-8 text-[15.5px] font-medium">
+            {nav.map((item) => (
+              <Link key={item.href} href={item.href} className="hidden text-ink hover:text-brand-700 lg:inline">
+                {item.label}
+              </Link>
+            ))}
+            <Link
+              href="/#verificar"
+              className="inline-flex min-h-[46px] items-center rounded-full bg-brand-700 px-5 font-semibold text-white hover:bg-brand-800"
+            >
+              Verificar meu caso
             </Link>
-          </div>
-        </Container>
+          </nav>
+        </div>
       </header>
+
       <main className="flex-1">{children}</main>
-      <footer className="border-t border-slate-200 py-8 text-sm text-slate-600">
-        <Container>
-          <p>
-            Conteúdo informativo. A análise de cada situação é feita individualmente por
-            advogado, sem garantia de resultado.
-          </p>
-        </Container>
+
+      <footer className="bg-ink text-[14.5px] text-[#AEBBCB]">
+        <div className={`${wrap} grid gap-10 py-16 md:grid-cols-[1.6fr_1fr_1fr]`}>
+          <div className="grid content-start gap-3.5">
+            <span className="flex items-center gap-2.5 text-xl font-extrabold text-white">
+              <BrandMark size={30} />
+              {brand.name}
+            </span>
+            <p>Informação e organização de documentos para médicos. Não presta serviço jurídico.</p>
+          </div>
+          <FooterList
+            title="Para médicos"
+            links={[
+              ["/#teto", "O teto do INSS"],
+              ["/#como-funciona", "Como funciona"],
+              ["/#verificar", "Verificar meu caso"],
+              ["/#duvidas", "Dúvidas frequentes"],
+            ]}
+          />
+          <FooterList
+            title="Privacidade"
+            links={[
+              ["/privacidade", "Política de Privacidade"],
+              ["/privacidade#autorizacoes", "Gerenciar autorizações"],
+              ["/privacidade#encarregado", "Encarregado de dados"],
+            ]}
+          />
+        </div>
+        <div className="border-t border-[#2A3A4C]">
+          <div className={`${wrap} flex flex-wrap justify-between gap-4 py-5 text-[13px]`}>
+            <span>
+              [RAZÃO SOCIAL] · CNPJ [Nº] · Análises jurídicas por [ESCRITÓRIO PARCEIRO], OAB/[UF]
+              [Nº]
+            </span>
+            <span className="text-[#7F8EA0]">Fotos: Pexels</span>
+          </div>
+        </div>
       </footer>
     </>
+  );
+}
+
+function FooterList({ title, links }: { title: string; links: [string, string][] }) {
+  return (
+    <div>
+      <h2 className="mb-3.5 text-[14.5px] font-semibold text-white">{title}</h2>
+      <ul className="grid gap-2.5">
+        {links.map(([href, label]) => (
+          <li key={href}>
+            <Link href={href} className="hover:text-white">
+              {label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

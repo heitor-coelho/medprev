@@ -13,6 +13,7 @@ from rest_framework.views import APIView
 from modules.accounts.public import Role, current_membership, require_roles
 from modules.crm.public import can_view
 from modules.documents.public import DocumentError, upload_link_path
+from shared.infrastructure.operation_mode import AssistedOnly
 
 from . import services
 from .models import Communication, Notification, NotificationRead
@@ -69,7 +70,9 @@ def _check_lead(request: Request, lead_id: UUID) -> None:
 
 class CommunicationListCreateView(APIView):
     def get_permissions(self) -> list[Any]:
-        return [require_roles(*(STAFF if self.request.method == "POST" else READERS))()]
+        if self.request.method == "POST":
+            return [require_roles(*STAFF)(), AssistedOnly()]
+        return [require_roles(*READERS)()]
 
     @extend_schema(
         parameters=[OpenApiParameter("lead_id", UUID, required=True)],

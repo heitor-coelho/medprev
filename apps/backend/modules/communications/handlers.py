@@ -7,6 +7,7 @@ from modules.crm.public import lead_owner
 from modules.documents.events import SCANNED
 from modules.legal_workflow.events import CONCLUDED
 from shared.domain.events import EventEnvelope
+from shared.infrastructure.operation_mode import is_auto
 from shared.infrastructure.outbox.consumers import event_handler
 
 from .models import Notification
@@ -15,7 +16,12 @@ from .services import notify, request
 
 @event_handler(LEAD_CREATED)
 def confirm_request(envelope: EventEnvelope) -> None:
-    """Confirma o pedido por e-mail e, se autorizado, por WhatsApp (critério 11)."""
+    """Confirma o pedido por e-mail e, se autorizado, por WhatsApp (critério 11).
+
+    Só no modo assistido: no automático nenhuma mensagem ativa vai ao médico.
+    """
+    if is_auto():
+        return
     org, lead = UUID(envelope.payload["organization_id"]), UUID(envelope.aggregate_id)
     request(org, lead, "EMAIL", "request_received")
     request(org, lead, "WHATSAPP", "request_received")  # sem autorização: bloqueado e auditado

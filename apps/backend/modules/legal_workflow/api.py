@@ -12,6 +12,7 @@ from rest_framework.views import APIView
 from modules.accounts.public import Role, current_membership, require_roles, user_names
 from modules.assessments.public import latest_answers
 from modules.crm.public import can_view, lead_summary
+from shared.infrastructure.operation_mode import AssistedOnly
 
 from . import services
 from .models import LegalCase, LegalDecision
@@ -143,7 +144,7 @@ class ConcludeIn(serializers.Serializer[dict[str, Any]]):
 
 
 class _LawyerAction(APIView):
-    permission_classes = [require_roles(Role.LAWYER)]
+    permission_classes = [require_roles(Role.LAWYER), AssistedOnly]
 
     def act(
         self, request: Request, pk: UUID, fn: Callable[[UUID, UUID, UUID], LegalCase]

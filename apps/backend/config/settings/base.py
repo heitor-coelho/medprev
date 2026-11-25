@@ -6,6 +6,7 @@ Valores sensíveis vêm sempre de variáveis de ambiente (ver .env.example na ra
 from pathlib import Path
 
 import environ
+from celery.schedules import crontab
 
 from shared.utilities.mail import mailer_from_url
 
@@ -215,6 +216,11 @@ CELERY_BEAT_SCHEDULE = {
         "schedule": 60.0,
         "options": {"expires": 50},
     },
+    # Modo automático: resumo agregado para os ADMINs, segunda às 8h.
+    "crm-weekly-summary": {
+        "task": "crm.weekly_summary",
+        "schedule": crontab(minute=0, hour=8, day_of_week=1),
+    },
     "documents-scan-pending": {
         "task": "documents.scan_pending",
         "schedule": 60.0,
@@ -249,6 +255,13 @@ DOCUMENT_MAX_BYTES = 20 * 1024 * 1024
 DOCUMENT_UPLOAD_URL_SECONDS = 10 * 60
 DOCUMENT_DOWNLOAD_URL_SECONDS = 60
 DOCUMENT_UPLOAD_LINK_DAYS = env.int("DOCUMENT_UPLOAD_LINK_DAYS", default=7)
+# Modo de operação (seção 0 do HANDOFF): "auto" (padrão) ou "assisted".
+OPERATION_MODE = env("OPERATION_MODE", default="auto")
+PROTOCOL_PREFIX = env("PROTOCOL_PREFIX", default="TM")
+# Só em desenvolvimento, quando o escritório ainda não foi cadastrado no painel.
+LAW_FIRM_DEV_WHATSAPP = env("LAW_FIRM_DEV_WHATSAPP", default="")
+LAW_FIRM_DEV_EMAILS = env.list("LAW_FIRM_DEV_EMAILS", default=[])
+
 # Endereço público do site (links em e-mails e mensagens).
 SITE_BASE_URL = env("SITE_BASE_URL", default=PANEL_BASE_URL)
 

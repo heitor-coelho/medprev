@@ -31,6 +31,14 @@ def members(organization_id: UUID, roles: Iterable[str]) -> list[tuple[UUID, str
     return [(m.user_id, m.user.name, m.role) for m in qs.order_by("user__name")]
 
 
+def member_emails(organization_id: UUID, roles: Iterable[str]) -> list[str]:
+    """E-mails dos membros ativos com os papéis pedidos (avisos internos)."""
+    qs = Membership.objects.filter(
+        ACTIVE_MEMBERSHIP, organization_id=organization_id, role__in=list(roles)
+    ).select_related("user")
+    return sorted({m.user.email for m in qs})
+
+
 __all__ = [
     "HasActiveMembership",
     "Membership",
@@ -38,6 +46,7 @@ __all__ = [
     "active_membership",
     "current_membership",
     "is_active_member",
+    "member_emails",
     "members",
     "require_roles",
     "user_names",

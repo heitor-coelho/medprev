@@ -170,7 +170,7 @@ def submit_form(org: Any, whatsapp: bool) -> Lead:
             crm.Submission(
                 full_name="Dra. Bianca Freitas",
                 email=f"{uuid.uuid4().hex[:6]}@example.com",
-                phone="(84) 98888-7777",
+                phone=f"(84) 9{uuid.uuid4().int % 10**8:08d}",
                 uf="PB",
                 income_sources="2",
                 accept_required=True,

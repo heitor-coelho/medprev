@@ -18,11 +18,17 @@ export function useMe(): Me {
   return me;
 }
 
-const NAV: { href: string; label: string; roles: Role[] }[] = [
+type Mode = Me["operation_mode"];
+const BOTH: Mode[] = ["auto", "assisted"];
+
+// No modo automático, o atendimento manual (Kanban e casos) sai do menu.
+const NAV: { href: string; label: string; roles: Role[]; modes?: Mode[] }[] = [
   { href: "/painel", label: "Início", roles: ["ADMIN", "OPERATOR", "LAWYER", "ANALYST"] },
+  { href: "/painel/captados", label: "Captados", roles: ["ADMIN"], modes: ["auto"] },
   { href: "/painel/indicadores", label: "Indicadores", roles: ["ADMIN", "OPERATOR", "ANALYST"] },
-  { href: "/painel/leads", label: "Leads", roles: ["ADMIN", "OPERATOR", "LAWYER"] },
-  { href: "/painel/casos", label: "Casos do escritório", roles: ["ADMIN", "OPERATOR", "LAWYER"] },
+  { href: "/painel/leads", label: "Leads", roles: ["ADMIN", "OPERATOR", "LAWYER"], modes: ["assisted"] },
+  { href: "/painel/casos", label: "Casos do escritório", roles: ["ADMIN", "OPERATOR", "LAWYER"], modes: ["assisted"] },
+  { href: "/painel/escritorio", label: "Escritório parceiro", roles: ["ADMIN"] },
   { href: "/painel/campanhas", label: "Campanhas", roles: ["ADMIN", "OPERATOR", "LAWYER", "ANALYST"] },
   { href: "/painel/textos", label: "Textos de autorização", roles: ["ADMIN", "OPERATOR", "LAWYER", "ANALYST"] },
 ];
@@ -56,7 +62,9 @@ export function PanelShell({ children }: { children: ReactNode }) {
   if (!me) return <p className="m-auto p-10 text-muted">Carregando…</p>;
 
   const active = me.memberships.find((m) => m.organization_id === me.active_organization_id);
-  const items = NAV.filter((n) => me.role && n.roles.includes(me.role));
+  const items = NAV.filter(
+    (n) => me.role && n.roles.includes(me.role) && (n.modes ?? BOTH).includes(me.operation_mode),
+  );
 
   return (
     <MeContext.Provider value={me}>
@@ -81,7 +89,7 @@ export function PanelShell({ children }: { children: ReactNode }) {
               );
             })}
           </nav>
-          {(me.role === "ADMIN" || me.role === "OPERATOR") && <Notifications />}
+          {me.operation_mode === "assisted" && (me.role === "ADMIN" || me.role === "OPERATOR") && <Notifications />}
           <button
             type="button"
             onClick={() => void logout()}

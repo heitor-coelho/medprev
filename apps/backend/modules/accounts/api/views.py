@@ -15,6 +15,7 @@ from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from modules.audit.public import record
+from shared.infrastructure.operation_mode import mode
 
 from .. import services
 from ..models import ACTIVE_MEMBERSHIP, Membership, User
@@ -34,6 +35,7 @@ def _me_payload(request: Request, user: User | None = None) -> dict[str, Any]:
         "active_organization_id": str(active.organization_id) if active else None,
         "role": active.role if active else None,
         "session_expires_at": request.session.get_expiry_date().isoformat(),
+        "operation_mode": mode(),
     }
 
 

@@ -24,12 +24,21 @@ apagados**: ficam desligados por configuração e podem voltar se um dia houver 
 5. O escritório recebe na hora um **e-mail** com os dados do lead.
 6. Os advogados atendem. O Heitor e o Vitor só consultam números e a lista de captados.
 
-### Sprint 10 (em andamento)
+### Sprint 10 — concluída (bcfbe1f)
 
-Termine o dashboard agregado como está, mas priorize o que o Heitor vai olhar: leads por dia,
-por campanha, por UF e o total encaminhado. Commite antes de começar a Sprint 11.
+### Sprint 11 — Modo automático (concluída em 25/11/2026)
 
-### Sprint 11 — Modo automático
+Feito: `OPERATION_MODE` (`shared/infrastructure/operation_mode.py`), protocolo
+(`crm/protocol.py`), contato do escritório (`organizations.LawFirmContact`, tela
+/painel/escritorio), resposta com `protocol` + `whatsapp_url`, encaminhamento e e-mail
+automáticos (`crm/automation.py`, `crm/handlers.py`), retorno em um clique (/retorno#token,
+com confirmação para que robôs de e-mail não registrem nada), Captados + CSV sem contato
+(/painel/captados), resumo semanal (`crm.weekly_summary`, segunda 8h). Testes em
+`crm/tests/test_auto_mode.py`. Para o formulário abrir em produção faltam: textos aprovados pelo
+advogado (autorização de envio ao escritório e, opcional, conteúdo educativo) e o WhatsApp/e-mails
+do escritório cadastrados pelo ADMIN.
+
+Especificação original:
 
 - **Configuração:** `OPERATION_MODE = "auto" | "assisted"` (padrão `auto`). Em `auto`, os itens de
   CRM manual (Kanban, mudar etapa à mão, questionário, documentos, casos, envio de mensagens ao

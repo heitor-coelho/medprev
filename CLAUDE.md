@@ -126,6 +126,12 @@ docker compose exec -T frontend sh -c 'npm run lint && npm run typecheck && npm 
 - Sprint 10 (indicadores agregados: visitas contadas sem cookie nem IP, robôs fora; leads por dia,
   campanha, UF e origem; encaminhados; funil; custo por lead com investimento mensal por campanha;
   tela /painel/indicadores): concluída, 188 testes.
+- Sprint 11 (modo automático: `OPERATION_MODE` com rotas manuais em 404 via `AssistedOnly`,
+  protocolo único, contato do escritório editável pelo ADMIN, POST do formulário devolve
+  `protocol` e `whatsapp_url` sem dado pessoal, encaminhamento e e-mail ao escritório pelo outbox
+  só com `LAW_FIRM_SHARING`, retorno "Contratou/Não seguiu" por link assinado, Captados com CSV
+  sem contato e auditado, resumo semanal agregado): concluída. Testes antigos rodam em
+  `assisted` (settings de teste); os do modo automático ligam `auto` no próprio teste.
 - `docker compose up --build` validado de ponta a ponta em 24/11/2026 (Windows, Docker Desktop 29): 8 serviços saudáveis, migrações e `bootstrap_admin` ok.
 
 ## Próximas sprints
@@ -133,8 +139,6 @@ docker compose exec -T frontend sh -c 'npm run lint && npm run typecheck && npm 
 Escopo atual: **modo automático** (seção 0 do `HANDOFF.md`). O sistema capta, grava com protocolo,
 leva o médico ao WhatsApp do escritório e avisa o escritório por e-mail, sem ninguém operando.
 
-11. Modo automático: `OPERATION_MODE`, protocolo, `whatsapp_url`, encaminhamento e e-mail
-    automáticos, tela "Captados" com CSV sem contato, resumo semanal.
 12. Produção sem babá: deploy na Oracle, backups, monitor externo, Sentry, atualizações automáticas,
     runbook.
 

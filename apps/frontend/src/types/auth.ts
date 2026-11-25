@@ -20,4 +20,5 @@ export interface Me {
   active_organization_id: string | null;
   role: Role | null;
   session_expires_at: string;
+  operation_mode: "auto" | "assisted";
 }

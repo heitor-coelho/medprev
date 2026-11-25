@@ -4,7 +4,10 @@ from collections.abc import Callable, Iterable
 from typing import Any
 from uuid import UUID
 
-from drf_spectacular.utils import extend_schema
+from django.http import HttpResponse
+from django.utils import timezone
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import serializers, status
 from rest_framework.exceptions import NotFound
 from rest_framework.request import Request
@@ -12,9 +15,11 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from modules.accounts.public import Role, current_membership, members, require_roles, user_names
+from modules.audit.public import record as audit
 from modules.consent.public import Channel, Purpose, current_state, subjects_with_active_grant
+from shared.infrastructure.operation_mode import AssistedOnly, AssistedOnlyForWrites
 
-from . import workflow
+from . import captured, workflow
 from .models import Lead, LeadActivity
 
 PANEL_ROLES = (Role.ADMIN, Role.OPERATOR, Role.LAWYER)
@@ -229,7 +234,7 @@ class StageSerializer(serializers.Serializer[dict[str, Any]]):
 
 
 class LeadStageView(APIView):
-    permission_classes = [require_roles(*PANEL_ROLES)]
+    permission_classes = [require_roles(*PANEL_ROLES), AssistedOnly]
 
     @extend_schema(request=StageSerializer, responses=DetailOut)
     def post(self, request: Request, pk: UUID) -> Response:
@@ -246,7 +251,7 @@ class OwnerSerializer(serializers.Serializer[dict[str, Any]]):
 
 
 class LeadOwnerView(APIView):
-    permission_classes = [require_roles(Role.ADMIN, Role.OPERATOR)]
+    permission_classes = [require_roles(Role.ADMIN, Role.OPERATOR), AssistedOnly]
 
     @extend_schema(request=OwnerSerializer, responses=DetailOut)
     def post(self, request: Request, pk: UUID) -> Response:
@@ -263,7 +268,7 @@ class NoteSerializer(serializers.Serializer[dict[str, Any]]):
 
 
 class LeadNotesView(APIView):
-    permission_classes = [require_roles(*PANEL_ROLES)]
+    permission_classes = [require_roles(*PANEL_ROLES), AssistedOnlyForWrites]
 
     @extend_schema(request=NoteSerializer, responses={201: DetailOut})
     def post(self, request: Request, pk: UUID) -> Response:
@@ -274,3 +279,69 @@ class LeadNotesView(APIView):
         _run(lambda: workflow.add_note(viewer, pk, body))
         lead = _run(lambda: workflow.get_visible(viewer, pk))
         return Response(_detail(lead), status=status.HTTP_201_CREATED)
+
+
+# --- captados (modo automático) ---------------------------------------------------------
+
+
+class CapturedRowOut(serializers.Serializer[Any]):
+    id = serializers.UUIDField()
+    protocol = serializers.CharField()
+    full_name = serializers.CharField()
+    uf = serializers.CharField()
+    campaign = serializers.CharField()
+    utm_source = serializers.CharField()
+    created_at = serializers.DateTimeField()
+    stage = serializers.CharField()
+    stage_label = serializers.CharField()
+
+
+class CapturedOut(serializers.Serializer[Any]):
+    total = serializers.IntegerField()
+    results = CapturedRowOut(many=True)
+
+
+CAPTURED_PARAMS = [
+    OpenApiParameter("days", int, required=False),
+    OpenApiParameter("uf", str, required=False),
+    OpenApiParameter("campaign_id", UUID, required=False),
+    OpenApiParameter("stage", str, required=False),
+]
+
+
+class CapturedListView(APIView):
+    """Médicos captados, com protocolo e situação (ADMIN). Sem telefone e e-mail."""
+
+    permission_classes = [require_roles(Role.ADMIN)]
+
+    @extend_schema(parameters=CAPTURED_PARAMS, responses=CapturedOut)
+    def get(self, request: Request) -> Response:
+        org = current_membership(request).organization_id
+        qs = captured.query(org, captured.Filters.parse(request.query_params.dict()))
+        leads = list(qs[: captured.LIST_LIMIT])
+        return Response({"total": qs.count(), "results": captured.rows(org, leads)})
+
+
+class CapturedCsvView(APIView):
+    """Exportação CSV sem nome, telefone ou e-mail. Fica registrada na auditoria."""
+
+    permission_classes = [require_roles(Role.ADMIN)]
+
+    @extend_schema(parameters=CAPTURED_PARAMS, responses={(200, "text/csv"): OpenApiTypes.STR})
+    def get(self, request: Request) -> HttpResponse:
+        m = current_membership(request)
+        f = captured.Filters.parse(request.query_params.dict())
+        data = captured.rows(m.organization_id, list(captured.query(m.organization_id, f)))
+        audit(
+            "lead.export",
+            actor_id=m.user_id,
+            organization_id=m.organization_id,
+            entity_type="lead",
+            request=request._request,
+            metadata={"rows": len(data), "days": f.days, "uf": f.uf, "stage": f.stage},
+        )
+        response = HttpResponse(captured.to_csv(data), content_type="text/csv; charset=utf-8")
+        stamp = timezone.localdate().isoformat()
+        response["Content-Disposition"] = f'attachment; filename="captados-{stamp}.csv"'
+        response["Cache-Control"] = "no-store"
+        return response

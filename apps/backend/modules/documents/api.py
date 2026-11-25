@@ -14,6 +14,7 @@ from rest_framework.views import APIView
 
 from modules.accounts.public import Role, current_membership, require_roles
 from modules.crm.public import can_view, lead_summary
+from shared.infrastructure.operation_mode import AssistedOnly
 from shared.infrastructure.request import client_ip
 
 from . import services
@@ -166,7 +167,7 @@ class DocumentDownloadView(APIView):
 class UploadLinkView(APIView):
     """Gera o link de envio para o médico (vale 7 dias)."""
 
-    permission_classes = [require_roles(*STAFF)]
+    permission_classes = [require_roles(*STAFF), AssistedOnly]
 
     @extend_schema(request=LinkIn, responses={201: LinkOut})
     def post(self, request: Request) -> Response:
@@ -187,7 +188,7 @@ class UploadLinkView(APIView):
 class StaffUploadView(APIView):
     """Equipe anexando um documento recebido (POST /documents/upload/)."""
 
-    permission_classes = [require_roles(*STAFF)]
+    permission_classes = [require_roles(*STAFF), AssistedOnly]
 
     @extend_schema(request=StaffStartUploadIn, responses={201: TicketOut})
     def post(self, request: Request) -> Response:
@@ -211,7 +212,7 @@ class StaffUploadView(APIView):
 
 
 class StaffCompleteView(APIView):
-    permission_classes = [require_roles(*STAFF)]
+    permission_classes = [require_roles(*STAFF), AssistedOnly]
 
     @extend_schema(request=None, responses=DocumentOut)
     def post(self, request: Request, pk: UUID) -> Response:
@@ -232,7 +233,7 @@ class StaffCompleteView(APIView):
 
 class _PublicView(APIView):
     authentication_classes: list[Any] = []
-    permission_classes = [AllowAny]
+    permission_classes = [AllowAny, AssistedOnly]
     throttle_classes = [AnonRateThrottle]
 
     def link(self, token: str) -> tuple[UUID, UUID]:

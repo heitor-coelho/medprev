@@ -10,6 +10,7 @@ from rest_framework.views import APIView
 
 from modules.accounts.public import Role, current_membership, require_roles
 from modules.crm.public import can_view
+from shared.infrastructure.operation_mode import AssistedOnly
 
 from . import services
 from .models import Assessment
@@ -41,7 +42,7 @@ class AssessmentListCreateView(APIView):
 
     def get_permissions(self) -> list[Any]:
         if self.request.method == "POST":
-            return [require_roles(Role.ADMIN, Role.OPERATOR)()]
+            return [require_roles(Role.ADMIN, Role.OPERATOR)(), AssistedOnly()]
         return [require_roles(Role.ADMIN, Role.OPERATOR, Role.LAWYER)()]
 
     @extend_schema(

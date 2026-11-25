@@ -15,13 +15,14 @@ from modules.crm import api as crm_api
 from modules.crm import panel_api as crm_panel
 from modules.documents import api as documents_api
 from modules.legal_workflow import api as legal_api
-from modules.organizations.api import CurrentOrganizationView
+from modules.organizations.api import CurrentOrganizationView, LawFirmView
 from shared.infrastructure.health.views import liveness, readiness
 
 api_v1: list[URLPattern | URLResolver] = [
     path("auth/", include(auth_urlpatterns)),
     path("users/", include(users_urlpatterns)),
     path("organizations/current/", CurrentOrganizationView.as_view(), name="organization-current"),
+    path("organizations/law-firm/", LawFirmView.as_view(), name="organization-law-firm"),
     path("audit/", AuditLogListView.as_view(), name="audit"),
     path("consent-texts/", consent_api.ConsentTextListCreateView.as_view(), name="consent-texts"),
     path(
@@ -41,6 +42,9 @@ api_v1: list[URLPattern | URLResolver] = [
     ),
     path("leads/form/", crm_api.LeadFormView.as_view(), name="lead-form"),
     path("leads/", crm_api.LeadCreateView.as_view(), name="leads"),
+    path("leads/outcome/", crm_api.LeadOutcomeView.as_view(), name="lead-outcome"),
+    path("leads/captured/", crm_panel.CapturedListView.as_view(), name="lead-captured"),
+    path("leads/captured.csv", crm_panel.CapturedCsvView.as_view(), name="lead-captured-csv"),
     path("leads/board/", crm_panel.LeadBoardView.as_view(), name="lead-board"),
     path("leads/team/", crm_panel.TeamView.as_view(), name="lead-team"),
     path("leads/<uuid:pk>/", crm_panel.LeadDetailView.as_view(), name="lead-detail"),

@@ -39,8 +39,10 @@ class Lead(BaseModel):
 
     organization_id = models.UUIDField(db_index=True)
     full_name = models.CharField(max_length=150)
-    email = EncryptedTextField()
-    email_fingerprint = models.CharField(max_length=64)
+    # Código que o médico informa ao escritório no WhatsApp (prova de origem).
+    protocol = models.CharField(max_length=16, unique=True, null=True)  # noqa: DJ001
+    email = EncryptedTextField(blank=True)
+    email_fingerprint = models.CharField(max_length=64, blank=True)
     phone = EncryptedTextField(blank=True)
     phone_fingerprint = models.CharField(max_length=64, blank=True)
     uf = models.CharField(max_length=2)
@@ -55,7 +57,14 @@ class Lead(BaseModel):
     class Meta:
         constraints = [
             models.UniqueConstraint(
-                fields=["organization_id", "email_fingerprint"], name="lead_email_unique"
+                fields=["organization_id", "email_fingerprint"],
+                condition=~models.Q(email_fingerprint=""),
+                name="lead_email_unique",
+            ),
+            models.UniqueConstraint(
+                fields=["organization_id", "phone_fingerprint"],
+                condition=~models.Q(phone_fingerprint=""),
+                name="lead_phone_unique",
             ),
         ]
         indexes = [models.Index(fields=["organization_id", "stage"], name="lead_org_stage_idx")]

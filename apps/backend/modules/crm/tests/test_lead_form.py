@@ -107,7 +107,7 @@ def test_submission_creates_lead_consents_and_attribution(site, client):
 
     res = post(client, payload(form(client)))
     assert res.status_code == 201
-    assert res.json() == {"status": "received"}
+    assert res.json() == {"status": "received", "protocol": None, "whatsapp_url": None}
 
     lead = Lead.objects.get()
     assert lead.email == "helena.martins@example.com"

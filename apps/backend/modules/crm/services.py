@@ -4,7 +4,7 @@ import logging
 import time
 from dataclasses import dataclass, field
 from typing import Any
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 from uuid import UUID
 
 from django.conf import settings
@@ -15,13 +15,16 @@ from django.utils import timezone
 from modules.acquisition.public import approved_campaign
 from modules.audit.public import record as audit
 from modules.consent.public import Channel, Purpose, Source, current_text, grant
+from modules.organizations.public import law_firm_contact
 from shared.domain.events import DomainEvent
 from shared.exceptions import DomainError
+from shared.infrastructure.operation_mode import is_auto, mode
 from shared.infrastructure.outbox.service import publish_event
 from shared.utilities.fingerprint import fingerprint, normalize_email, normalize_phone
 
 from . import events
 from .models import Lead, LeadActivity, LeadAttribution
+from .protocol import unique_code
 
 logger = logging.getLogger(__name__)
 
@@ -29,10 +32,19 @@ FORM_SALT = "crm.lead_form"
 FORM_VERSION = "landing-v3"
 
 # (chave no formulário, finalidade, canal). As obrigatórias formam uma única caixa.
-REQUIRED_CONSENTS = (
+ASSISTED_REQUIRED = (
     ("contact_email", Purpose.SERVICE_CONTACT, Channel.EMAIL),
     ("law_firm", Purpose.LAW_FIRM_SHARING, Channel.NONE),
 )
+# Modo automático: o serviço pedido é ser atendido pelo escritório no WhatsApp,
+# então a condição é autorizar o envio dos dados a ele. Nada é enviado ao médico.
+AUTO_REQUIRED = (("law_firm", Purpose.LAW_FIRM_SHARING, Channel.NONE),)
+
+
+def required_consents() -> tuple[tuple[str, str, str], ...]:
+    return AUTO_REQUIRED if is_auto() else ASSISTED_REQUIRED
+
+
 OPTIONAL_CONSENTS = {
     "whatsapp": (Purpose.SERVICE_CONTACT, Channel.WHATSAPP),
     "educational": (Purpose.EDUCATIONAL_CONTENT, Channel.EMAIL),
@@ -74,6 +86,7 @@ class FormDefinition:
     required: list[TextDTO]
     whatsapp: TextDTO | None
     educational: TextDTO | None
+    mode: str
 
 
 def _dto(organization_id: UUID, purpose: str, channel: str) -> TextDTO | None:
@@ -84,16 +97,28 @@ def _dto(organization_id: UUID, purpose: str, channel: str) -> TextDTO | None:
 def form_definition() -> FormDefinition:
     """Textos aprovados que o formulário deve exibir, mais o token anti-robô."""
     org = public_organization_id()
-    required = [_dto(org, p, c) for _, p, c in REQUIRED_CONSENTS]
+    required = [_dto(org, p, c) for _, p, c in required_consents()]
     if any(t is None for t in required):
         raise FormUnavailableError("Formulário indisponível: textos de autorização não aprovados.")
+    if is_auto() and law_firm_contact(org) is None:
+        raise FormUnavailableError("Formulário indisponível: escritório parceiro não configurado.")
     token = signing.dumps({"t": time.time()}, salt=FORM_SALT)
     return FormDefinition(
         form_token=token,
         required=[t for t in required if t is not None],
-        whatsapp=_dto(org, *OPTIONAL_CONSENTS["whatsapp"]),
+        whatsapp=None if is_auto() else _dto(org, *OPTIONAL_CONSENTS["whatsapp"]),
         educational=_dto(org, *OPTIONAL_CONSENTS["educational"]),
+        mode=mode(),
     )
+
+
+def whatsapp_url(organization_id: UUID, protocol: str) -> str | None:
+    """Link wa.me do escritório com a mensagem pronta: só marca e protocolo, nenhum dado pessoal."""
+    contact = law_firm_contact(organization_id)
+    if contact is None:
+        return None
+    text = f"Olá, vim pelo {settings.BRAND_NAME}, protocolo {protocol}"
+    return f"https://wa.me/{contact.whatsapp_number}?text={quote(text)}"
 
 
 def check_form_token(token: str) -> None:
@@ -137,12 +162,18 @@ def _check_texts(org: UUID, sub: Submission) -> list[tuple[str, str]]:
     """Consentimentos a registrar, conferindo que o médico viu o texto em vigor."""
     if not sub.accept_required:
         raise LeadFormError("Marque a autorização obrigatória para enviar.")
-    wanted: list[tuple[str, str]] = [(p, c) for _, p, c in REQUIRED_CONSENTS]
-    if sub.whatsapp:
+    if is_auto() and not sub.phone:
+        raise LeadFormError("Informe o seu WhatsApp para falar com o escritório.")
+    if not is_auto() and not sub.email:
+        raise LeadFormError("Informe o seu e-mail.")
+    wanted: list[tuple[str, str]] = [(p, c) for _, p, c in required_consents()]
+    if sub.whatsapp and not is_auto():
         if not sub.phone:
             raise LeadFormError("Informe o celular para receber mensagens pelo WhatsApp.")
         wanted.append(OPTIONAL_CONSENTS["whatsapp"])
     if sub.educational:
+        if not sub.email:
+            raise LeadFormError("Informe o e-mail para receber os conteúdos educativos.")
         wanted.append(OPTIONAL_CONSENTS["educational"])
     shown = set(sub.shown_text_ids)
     for purpose, channel in wanted:
@@ -160,24 +191,29 @@ def _check_texts(org: UUID, sub: Submission) -> list[tuple[str, str]]:
 def submit(sub: Submission) -> Lead:
     org = public_organization_id()
     consents = _check_texts(org, sub)
-    email = normalize_email(sub.email)
-    email_fp = fingerprint("email", email)
+    email = normalize_email(sub.email) if sub.email else ""
+    email_fp = fingerprint("email", email) if email else ""
     phone = normalize_phone(sub.phone) if sub.phone else ""
+    phone_fp = fingerprint("phone", phone) if phone else ""
 
-    lead = (
-        Lead.objects.select_for_update()
-        .filter(organization_id=org, email_fingerprint=email_fp)
-        .first()
-    )
+    # Mesmo médico = mesmo WhatsApp ou mesmo e-mail (pela impressão digital, sem descriptografar).
+    # No automático o WhatsApp é o contato principal; no assistido, o e-mail.
+    existing = Lead.objects.select_for_update().filter(organization_id=org)
+    keys = [("phone_fingerprint", phone_fp), ("email_fingerprint", email_fp)]
+    lead = None
+    for column, value in keys if is_auto() else reversed(keys):
+        if value and lead is None:
+            lead = existing.filter(**{column: value}).first()
     created = lead is None
     if lead is None:
         lead = Lead.objects.create(
             organization_id=org,
+            protocol=unique_code(lambda c: Lead.objects.filter(protocol=c).exists()),
             full_name=sub.full_name.strip(),
             email=email,
             email_fingerprint=email_fp,
             phone=phone,
-            phone_fingerprint=fingerprint("phone", phone) if phone else "",
+            phone_fingerprint=phone_fp,
             uf=sub.uf,
             income_sources=sub.income_sources,
         )
@@ -187,9 +223,11 @@ def submit(sub: Submission) -> Lead:
         lead.last_submitted_at = timezone.now()
         fields = ["submissions", "last_submitted_at", "updated_at"]
         if phone and not lead.phone:
-            lead.phone = phone
-            lead.phone_fingerprint = fingerprint("phone", phone)
+            lead.phone, lead.phone_fingerprint = phone, phone_fp
             fields += ["phone", "phone_fingerprint"]
+        if email and not lead.email:
+            lead.email, lead.email_fingerprint = email, email_fp
+            fields += ["email", "email_fingerprint"]
         lead.save(update_fields=fields)
 
     LeadActivity.objects.create(

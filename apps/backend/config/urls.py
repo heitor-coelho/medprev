@@ -10,6 +10,7 @@ from modules.audit.api import AuditLogListView
 from modules.consent import api as consent_api
 from modules.crm import api as crm_api
 from modules.crm import panel_api as crm_panel
+from modules.documents import api as documents_api
 from modules.legal_workflow import api as legal_api
 from modules.organizations.api import CurrentOrganizationView
 from shared.infrastructure.health.views import liveness, readiness
@@ -48,6 +49,39 @@ api_v1: list[URLPattern | URLResolver] = [
         "assessments/<uuid:pk>/",
         assessments_api.AssessmentDetailView.as_view(),
         name="assessment-detail",
+    ),
+    path("documents/", documents_api.DocumentListView.as_view(), name="documents"),
+    path("documents/upload/", documents_api.StaffUploadView.as_view(), name="document-upload"),
+    path(
+        "documents/upload-links/",
+        documents_api.UploadLinkView.as_view(),
+        name="document-upload-link",
+    ),
+    path(
+        "documents/link/<str:token>/",
+        documents_api.PublicLinkView.as_view(),
+        name="document-public-link",
+    ),
+    path(
+        "documents/link/<str:token>/upload/",
+        documents_api.PublicUploadView.as_view(),
+        name="document-public-upload",
+    ),
+    path(
+        "documents/link/<str:token>/<uuid:pk>/complete/",
+        documents_api.PublicCompleteView.as_view(),
+        name="document-public-complete",
+    ),
+    path("documents/<uuid:pk>/", documents_api.DocumentDetailView.as_view(), name="document"),
+    path(
+        "documents/<uuid:pk>/complete/",
+        documents_api.StaffCompleteView.as_view(),
+        name="document-complete",
+    ),
+    path(
+        "documents/<uuid:pk>/download/",
+        documents_api.DocumentDownloadView.as_view(),
+        name="document-download",
     ),
     path("legal-cases/", legal_api.CaseListView.as_view(), name="legal-cases"),
     path("legal-cases/<uuid:pk>/", legal_api.CaseDetailView.as_view(), name="legal-case"),

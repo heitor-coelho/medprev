@@ -152,6 +152,18 @@ def conclude(
 
 
 @transaction.atomic
+def document_received(lead_id: UUID, kind: str) -> None:
+    """Documento verificado chegou: caso que aguardava documentos volta para análise."""
+    case = LegalCase.objects.select_for_update().filter(lead_id=lead_id).first()
+    if case is None or case.status == Status.CONCLUDED:
+        return
+    LegalDecision.objects.create(case=case, kind=Kind.DOCUMENTS_RECEIVED, documents=[kind])
+    if case.status == Status.AWAITING_DOCUMENTS:
+        case.status = Status.IN_REVIEW
+        case.save(update_fields=["status", "updated_at"])
+
+
+@transaction.atomic
 def mark_hired(organization_id: UUID, case_id: UUID, lawyer_id: UUID) -> LegalCase:
     case = _locked(organization_id, case_id)
     if case.outcome != LegalCase.Outcome.VIABLE:

@@ -12,6 +12,7 @@ import {
   incomeLabel,
 } from "@/types/crm";
 import { Tag } from "./leads-board";
+import { DocumentsPanel } from "@/features/documents/documents-panel";
 import { Questionnaire } from "./questionnaire";
 import { dateTime } from "./time";
 
@@ -227,6 +228,10 @@ export function LeadDrawer({
 
             <Section title="Questionário preliminar">
               <Questionnaire leadId={lead.id} canEdit={isStaff} onSaved={onChanged} />
+            </Section>
+
+            <Section title="Documentos">
+              <DocumentsPanel leadId={lead.id} canRequest={isStaff} />
             </Section>
 
             <CaseSummary leadId={lead.id} />

@@ -5,6 +5,7 @@ import { api, errorMessage } from "@/lib/api";
 import { useMe } from "@/features/panel/panel-shell";
 import { AssessmentAnswers, type Assessment } from "@/features/crm/questionnaire";
 import { dateTime } from "@/features/crm/time";
+import { DocumentsPanel } from "@/features/documents/documents-panel";
 import { Notice, PageHeader } from "./ui";
 
 interface CaseRow {
@@ -170,6 +171,11 @@ function CasePanel({ id, onChanged }: { id: string; onChanged: () => void }) {
       <section>
         <h3 className="mb-2 text-[13px] font-semibold text-muted">Questionário preliminar</h3>
         {c.assessment ? <AssessmentAnswers a={c.assessment} /> : <p className="text-sm text-muted">Não preenchido.</p>}
+      </section>
+
+      <section>
+        <h3 className="mb-2 text-[13px] font-semibold text-muted">Documentos</h3>
+        <DocumentsPanel leadId={c.lead_id} canRequest={false} />
       </section>
 
       {isLawyer && open && (

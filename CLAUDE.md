@@ -32,6 +32,8 @@ a análise jurídica.
   aprovado por advogado, e texto aprovado nunca muda (nova versão).
 - Atribuição de origem só conta campanha de `modules.acquisition.public.approved_campaign`
   (aprovada por advogado e sem alteração depois da aprovação).
+- Documento só sai do sistema por `documents.services.download_url` (link de 60 s, registrado).
+  Armazenamento e antivírus via portas (`shared/infrastructure/storage.py`, `antivirus.py`).
 - Tabela append-only nova: herde `shared.infrastructure.append_only.AppendOnlyModel` e adicione
   `append_only_trigger("tabela")` na migration.
 - POST público novo leva `@idempotent` (`shared.infrastructure.idempotency.decorators`).
@@ -86,6 +88,8 @@ docker compose exec -T frontend sh -c 'npm run lint && npm run typecheck && npm 
 
 - A porta 3000 costuma estar ocupada por outro projeto: o `.env` local usa `FRONTEND_PORT=3001`
   e `PANEL_BASE_URL=http://localhost:3001` (o CSRF de desenvolvimento segue `PANEL_BASE_URL`).
+- Armazenamento local: SeaweedFS (porta 8333) e ClamAV (serviço `antivirus`, leva alguns minutos
+  para baixar a base e usa ~1,5 GB de RAM). Dê ao Docker Desktop pelo menos 6 GB de memória.
 - Se o RabbitMQ não subir com `.erlang.cookie: eacces`, o cookie do volume ficou com dono root:
   `docker run --rm -v medprev_rabbitmq_data:/v alpine chown 100:101 /v/.erlang.cookie`.
 
@@ -107,13 +111,17 @@ docker compose exec -T frontend sh -c 'npm run lint && npm run typecheck && npm 
 - Sprint 7 (questionário preliminar versionado, sem parecer; pré-qualificação exige questionário e
   encaminhar exige "quer a avaliação"; caso do escritório aberto pelo outbox ao encaminhar, com
   pedidos de documentos e conclusão justificada append-only; telas Textos de autorização,
-  Campanhas e Casos): concluída, 161 testes.
+  Campanhas e Casos): concluída.
+- Sprint 8 (documentos: link de envio do médico em /enviar#token, upload direto ao S3 por URL
+  assinada, conferência do tipo real + SHA-256 + ClamAV antes de liberar, quarentena, download
+  por link de 60 s com registro de acesso append-only; documento limpo move o lead de
+  "Aguardando documentação" e devolve o caso do escritório à análise): concluída, 172 testes.
 - `docker compose up --build` validado de ponta a ponta em 24/11/2026 (Windows, Docker Desktop 29): 8 serviços saudáveis, migrações e `bootstrap_admin` ok.
 
 ## Próximas sprints
 
-8–9. Documentos (upload pré-assinado, antivírus, URLs de 60 s) e comunicação (WhatsApp Cloud API
-   oficial, e-mail, webhooks assinados, `CommunicationGateway` com bloqueio por consentimento).
+9. Comunicação (WhatsApp Cloud API oficial, e-mail, webhooks assinados, `CommunicationGateway`
+   com bloqueio por consentimento) e notificações internas.
 10. Dashboard agregado (fim do MVP). Depois: inteligência de mercado, observabilidade, produção.
 
 Trabalhe uma sprint por vez: testes, lint, mypy e build verdes antes de commitar.

@@ -210,6 +210,11 @@ CELERY_BEAT_SCHEDULE = {
         "options": {"expires": 30},
     },
     "idempotency-purge": {"task": "idempotency.purge_expired", "schedule": 60 * 60},
+    "documents-scan-pending": {
+        "task": "documents.scan_pending",
+        "schedule": 60.0,
+        "options": {"expires": 50},
+    },
 }
 
 # Portas assíncronas (ADR-004): troque a implementação sem mexer nos módulos.
@@ -223,6 +228,24 @@ OUTBOX_BACKOFF_BASE_SECONDS = 5
 OUTBOX_BACKOFF_MAX_SECONDS = 60 * 60
 
 IDEMPOTENCY_TTL_SECONDS = 24 * 60 * 60
+
+# Documentos (ADR-010): upload direto por URL assinada, antivírus antes de liberar.
+DOCUMENT_STORAGE = "shared.infrastructure.storage.S3Storage"
+DOCUMENT_SCANNER = "shared.infrastructure.antivirus.ClamdScanner"
+STORAGE_ENDPOINT = env("STORAGE_ENDPOINT", default="")
+STORAGE_PUBLIC_ENDPOINT = env("STORAGE_PUBLIC_ENDPOINT", default="")
+STORAGE_BUCKET = env("STORAGE_BUCKET", default="medprev-documents")
+STORAGE_REGION = env("STORAGE_REGION", default="us-east-1")
+STORAGE_ACCESS_KEY = env("STORAGE_ACCESS_KEY", default="")
+STORAGE_SECRET_KEY = env("STORAGE_SECRET_KEY", default="")
+CLAMAV_HOST = env("CLAMAV_HOST", default="antivirus")
+CLAMAV_PORT = env.int("CLAMAV_PORT", default=3310)
+DOCUMENT_MAX_BYTES = 20 * 1024 * 1024
+DOCUMENT_UPLOAD_URL_SECONDS = 10 * 60
+DOCUMENT_DOWNLOAD_URL_SECONDS = 60
+DOCUMENT_UPLOAD_LINK_DAYS = env.int("DOCUMENT_UPLOAD_LINK_DAYS", default=7)
+# Guarda por 5 anos (prazo de restituição); confirmar a política com o escritório.
+DOCUMENT_RETENTION_DAYS = env.int("DOCUMENT_RETENTION_DAYS", default=5 * 365)
 
 # Formulário público do site (Sprint 5). A organização dona do site recebe os leads.
 PUBLIC_ORGANIZATION_ID = env("PUBLIC_ORGANIZATION_ID", default="")

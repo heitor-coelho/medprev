@@ -49,6 +49,7 @@ class LegalDecision(AppendOnlyModel):
         DOCUMENTS_REQUESTED = "DOCUMENTS_REQUESTED", "Documentos solicitados"
         CONCLUDED = "CONCLUDED", "Análise concluída"
         HIRED = "HIRED", "Contratação formalizada"
+        DOCUMENTS_RECEIVED = "DOCUMENTS_RECEIVED", "Documento recebido"
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid7, editable=False)
     case = models.ForeignKey(LegalCase, on_delete=models.PROTECT, related_name="decisions")

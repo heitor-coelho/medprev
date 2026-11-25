@@ -178,6 +178,34 @@ def change_stage(viewer: Viewer, lead_id: UUID, target: str, note: str = "") -> 
 
 
 @transaction.atomic
+def document_received(organization_id: UUID, lead_id: UUID, kind: str) -> None:
+    """Ato do sistema: documento verificado chegou. Aguardando -> Documentação recebida."""
+    lead = (
+        Lead.objects.select_for_update().filter(pk=lead_id, organization_id=organization_id).first()
+    )
+    if lead is None:
+        return
+    data: dict[str, Any] = {"kind": kind}
+    if lead.stage == Lead.Stage.AWAITING_DOCUMENTS:
+        lead.stage = Lead.Stage.DOCUMENTS_RECEIVED
+        lead.save(update_fields=["stage", "updated_at"])
+        data["stage"] = {"from": Lead.Stage.AWAITING_DOCUMENTS, "to": Lead.Stage.DOCUMENTS_RECEIVED}
+        publish_event(
+            DomainEvent(
+                event_type=events.STAGE_CHANGED,
+                aggregate_type="lead",
+                aggregate_id=str(lead.id),
+                payload={
+                    "from": Lead.Stage.AWAITING_DOCUMENTS,
+                    "to": Lead.Stage.DOCUMENTS_RECEIVED,
+                    "organization_id": str(organization_id),
+                },
+            )
+        )
+    _activity(lead, LeadActivity.Kind.DOCUMENT_RECEIVED, None, data)
+
+
+@transaction.atomic
 def assign(viewer: Viewer, lead_id: UUID, owner_id: UUID | None) -> Lead:
     if viewer.role not in STAFF:
         raise PermissionDeniedError("Só a equipe de atendimento define responsáveis.")

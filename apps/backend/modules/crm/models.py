@@ -96,10 +96,11 @@ class LeadActivity(AppendOnlyModel):
         STAGE_CHANGED = "STAGE_CHANGED", "Mudança de etapa"
         OWNER_CHANGED = "OWNER_CHANGED", "Mudança de responsável"
         NOTE = "NOTE", "Nota"
+        DOCUMENT_RECEIVED = "DOCUMENT_RECEIVED", "Documento recebido"
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid7, editable=False)
     lead = models.ForeignKey(Lead, on_delete=models.PROTECT, related_name="activities")
-    kind = models.CharField(max_length=16, choices=Kind.choices)
+    kind = models.CharField(max_length=24, choices=Kind.choices)
     actor_id = models.UUIDField(null=True, blank=True)
     # Dados estruturados sem PII: etapas de/para, ids de responsável.
     data = models.JSONField(default=dict, blank=True)

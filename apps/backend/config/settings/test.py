@@ -23,3 +23,5 @@ PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
 CELERY_TASK_ALWAYS_EAGER = True
 LOGGING_LEVEL = "WARNING"
 MIDDLEWARE = [m for m in MIDDLEWARE if "whitenoise" not in m]
+DOCUMENT_STORAGE = "shared.infrastructure.storage.MemoryStorage"
+DOCUMENT_SCANNER = "shared.infrastructure.antivirus.FakeScanner"

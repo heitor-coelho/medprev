@@ -14,7 +14,14 @@ from django.utils import timezone
 
 from modules.acquisition.public import approved_campaign
 from modules.audit.public import record as audit
-from modules.consent.public import Channel, Purpose, Source, current_text, grant
+from modules.consent.public import (
+    Channel,
+    Purpose,
+    Source,
+    current_text,
+    grant,
+    preview_drafts,
+)
 from modules.organizations.public import law_firm_contact
 from shared.domain.events import DomainEvent
 from shared.exceptions import DomainError
@@ -87,6 +94,7 @@ class FormDefinition:
     whatsapp: TextDTO | None
     educational: TextDTO | None
     mode: str
+    preview: bool = False
 
 
 def _dto(organization_id: UUID, purpose: str, channel: str) -> TextDTO | None:
@@ -109,6 +117,7 @@ def form_definition() -> FormDefinition:
         whatsapp=None if is_auto() else _dto(org, *OPTIONAL_CONSENTS["whatsapp"]),
         educational=_dto(org, *OPTIONAL_CONSENTS["educational"]),
         mode=mode(),
+        preview=preview_drafts(),
     )
 
 

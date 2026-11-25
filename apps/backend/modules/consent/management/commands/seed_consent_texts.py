@@ -16,26 +16,35 @@ DRAFTS = [
     (
         Purpose.SERVICE_CONTACT,
         Channel.EMAIL,
-        "Autorizo o uso do meu nome, e-mail e celular para que a equipe responda a esta "
-        "solicitação de informações por e-mail.",
+        "Autorizo o TetoMed a usar meu nome, e-mail e celular para responder a esta solicitação "
+        "de informações por e-mail. Posso revogar esta autorização a qualquer momento pelos "
+        "canais da Política de Privacidade.",
     ),
     (
         Purpose.LAW_FIRM_SHARING,
         Channel.NONE,
-        "Autorizo o encaminhamento dos meus dados e documentos ao escritório de advocacia "
-        "parceiro, exclusivamente para a análise da minha situação previdenciária.",
+        # Rascunho com base na LGPD (arts. 7º, I, 8º, 9º e 18). O advogado completa o nome e a
+        # OAB do escritório e aprova; sem aprovação, nada disso vale em produção.
+        "Autorizo o TetoMed a enviar meu nome, meu WhatsApp, meu e-mail (se eu informar), meu "
+        "estado e o protocolo deste pedido ao escritório de advocacia parceiro [NOME DO "
+        "ESCRITÓRIO, OAB/UF nº ____], com a única finalidade de o escritório entrar em contato "
+        "comigo para avaliar minha situação de contribuições ao INSS. Os dados não serão usados "
+        "para outro fim nem repassados a terceiros. Posso revogar esta autorização a qualquer "
+        "momento, sem custo, pelos canais indicados na Política de Privacidade "
+        "(Lei 13.709/2018, arts. 7º, I, 8º e 18).",
     ),
     (
         Purpose.SERVICE_CONTACT,
         Channel.WHATSAPP,
-        "Aceito receber mensagens pelo WhatsApp sobre esta solicitação. É opcional, e posso "
-        "cancelar quando quiser.",
+        "Opcional: aceito receber mensagens do TetoMed pelo WhatsApp sobre esta solicitação. "
+        "Posso cancelar quando quiser respondendo SAIR.",
     ),
     (
         Purpose.EDUCATIONAL_CONTENT,
         Channel.EMAIL,
-        "Quero receber conteúdos educativos sobre contribuições ao INSS por e-mail. É opcional, "
-        "e posso cancelar quando quiser.",
+        "Opcional: quero receber por e-mail conteúdos educativos do TetoMed sobre contribuições "
+        "ao INSS. Meu e-mail não será usado para outra finalidade nem compartilhado, e posso "
+        "cancelar quando quiser pelo link presente em cada mensagem.",
     ),
 ]
 

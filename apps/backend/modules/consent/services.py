@@ -5,6 +5,7 @@ from datetime import datetime, timedelta
 from typing import Any
 from uuid import UUID
 
+from django.conf import settings
 from django.core import signing
 from django.db import transaction
 from django.db.models import Max
@@ -111,13 +112,19 @@ def approve_text(text_id: UUID, organization_id: UUID, lawyer_id: UUID) -> Conse
     return text
 
 
+def preview_drafts() -> bool:
+    """Prévia de rascunhos: só em desenvolvimento (DEBUG), nunca em produção."""
+    return bool(settings.DEBUG and getattr(settings, "CONSENT_PREVIEW_DRAFTS", False))
+
+
 def current_text(organization_id: UUID, purpose: str, channel: str) -> ConsentText | None:
-    return ConsentText.objects.filter(
-        organization_id=organization_id,
-        purpose=purpose,
-        channel=channel,
-        status=ConsentText.Status.APPROVED,
-    ).first()
+    qs = ConsentText.objects.filter(
+        organization_id=organization_id, purpose=purpose, channel=channel
+    )
+    text = qs.filter(status=ConsentText.Status.APPROVED).first()
+    if text is None and preview_drafts():
+        text = qs.filter(status=ConsentText.Status.DRAFT).order_by("-version").first()
+    return text
 
 
 # --- concessão e revogação ----------------------------------------------------

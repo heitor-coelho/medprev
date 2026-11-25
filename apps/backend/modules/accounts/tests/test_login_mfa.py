@@ -27,6 +27,26 @@ def test_password_alone_does_not_authenticate(make_org, make_member):
     assert c.get(ME).status_code == 403
 
 
+def test_mfa_is_required_by_default():
+    from config.settings import base
+
+    assert base.MFA_REQUIRED is True
+
+
+def test_login_without_mfa_when_disabled(make_org, make_member, settings):
+    settings.MFA_REQUIRED = False
+    m = make_member(make_org(), role=Membership.Role.ADMIN, mfa=False)
+    c = Client()
+    r = _login(c, m.user.email)
+    assert r.json() == {"next": "done"}
+    assert c.get(ME).json()["role"] == "ADMIN"
+    log = AuditLog.objects.get(action="auth.login", actor_id=m.user_id)
+    assert log.metadata["mfa"] is False
+    wrong = Client()
+    assert _login(wrong, m.user.email, "senha-errada").status_code == 401
+    assert wrong.get(ME).status_code == 403
+
+
 def test_full_login_with_totp(make_org, make_member):
     m = make_member(make_org(), role=Membership.Role.ADMIN)
     c = Client()

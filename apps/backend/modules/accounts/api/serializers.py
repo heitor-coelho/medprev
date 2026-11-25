@@ -76,7 +76,7 @@ class UpdateMemberSerializer(serializers.Serializer[Any]):
 
 
 class LoginResponseSerializer(serializers.Serializer[Any]):
-    next = serializers.ChoiceField(choices=["mfa_verify", "mfa_setup"])
+    next = serializers.ChoiceField(choices=["mfa_verify", "mfa_setup", "done"])
 
 
 class MfaSetupResponseSerializer(serializers.Serializer[Any]):

@@ -44,10 +44,14 @@ export function LoginFlow() {
     setBusy(true);
     setError(null);
     try {
-      const res = await api<{ next: Step }>("/auth/login/", {
+      const res = await api<{ next: Step | "done" }>("/auth/login/", {
         method: "POST",
         body: { email: form.get("email"), password: form.get("password") },
       });
+      if (res.next === "done") {
+        router.replace("/painel");
+        return;
+      }
       setStep(res.next);
     } catch (err) {
       setError(errorMessage(err));

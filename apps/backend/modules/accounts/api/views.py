@@ -1,6 +1,7 @@
 from typing import Any, cast
 from uuid import UUID
 
+from django.conf import settings
 from django.contrib.auth import login, logout
 from django.core.exceptions import ValidationError
 from django.utils.decorators import method_decorator
@@ -39,6 +40,23 @@ def _me_payload(request: Request, user: User | None = None) -> dict[str, Any]:
     }
 
 
+def _finish_login(request: Request, user: User, *, mfa: bool) -> None:
+    django_request = request._request
+    login(django_request, user, backend="modules.accounts.backends.EmailBackend")
+    membership = services.default_membership(user)
+    if membership is not None:
+        django_request.session[services.SESSION_ACTIVE_ORG] = str(membership.organization_id)
+    record(
+        "auth.login",
+        actor_id=user.id,
+        organization_id=membership.organization_id if membership else None,
+        entity_type="user",
+        entity_id=user.id,
+        request=django_request,
+        metadata={"mfa": mfa},
+    )
+
+
 class PublicAuthView(APIView):
     """Endpoints antes do login: CSRF obrigatório e limite de taxa próprio."""
 
@@ -73,6 +91,12 @@ class LoginView(PublicAuthView):
             return Response({"detail": str(exc)}, status=status.HTTP_429_TOO_MANY_REQUESTS)
         except services.AuthenticationFailedError as exc:
             return Response({"detail": str(exc)}, status=status.HTTP_401_UNAUTHORIZED)
+        if not settings.MFA_REQUIRED:
+            # Verificação em duas etapas desligada (padrão só em desenvolvimento).
+            user = services.pending_user(request._request)
+            services.clear_pending(request._request)
+            _finish_login(request, user, mfa=False)
+            return Response({"next": "done"})
         return Response({"next": step.next})
 
 
@@ -101,18 +125,7 @@ class MfaVerifyView(PublicAuthView):
         except services.AuthenticationFailedError as exc:
             return Response({"detail": str(exc)}, status=status.HTTP_401_UNAUTHORIZED)
         services.clear_pending(django_request)
-        login(django_request, user, backend="modules.accounts.backends.EmailBackend")
-        membership = services.default_membership(user)
-        if membership is not None:
-            django_request.session[services.SESSION_ACTIVE_ORG] = str(membership.organization_id)
-        record(
-            "auth.login",
-            actor_id=user.id,
-            organization_id=membership.organization_id if membership else None,
-            entity_type="user",
-            entity_id=user.id,
-            request=django_request,
-        )
+        _finish_login(request, user, mfa=True)
         return Response(_me_payload(request, user))
 
 

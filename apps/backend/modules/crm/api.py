@@ -39,6 +39,7 @@ class FormDefinitionSerializer(serializers.Serializer[Any]):
     whatsapp = TextSerializer(allow_null=True)
     educational = TextSerializer(allow_null=True)
     mode = serializers.CharField()
+    preview = serializers.BooleanField(default=False)
 
 
 class ReceivedSerializer(serializers.Serializer[Any]):
@@ -97,6 +98,7 @@ class LeadFormView(APIView):
             "whatsapp": form.whatsapp,
             "educational": form.educational,
             "mode": form.mode,
+            "preview": form.preview,
         }
         response = Response(FormDefinitionSerializer(data).data)
         response["Cache-Control"] = "no-store"

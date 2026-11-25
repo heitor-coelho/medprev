@@ -3,6 +3,7 @@ from shared.infrastructure.observability import init_sentry
 from .base import *
 
 DEBUG = False
+CONSENT_PREVIEW_DRAFTS = False
 
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SECURE_SSL_REDIRECT = True

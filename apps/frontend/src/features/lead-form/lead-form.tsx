@@ -20,6 +20,7 @@ type FormDefinition = {
   whatsapp: ConsentText | null;
   educational: ConsentText | null;
   mode: "auto" | "assisted";
+  preview?: boolean;
 };
 type Received = { status: string; protocol: string | null; whatsapp_url: string | null };
 
@@ -194,6 +195,11 @@ export function LeadForm() {
 
   return (
     <form onSubmit={onSubmit} className={card} noValidate={false}>
+      {form.preview && (
+        <p className="rounded-xl bg-[#FFF5DE] px-4 py-3 text-[13.5px] font-semibold text-[#7A4D00]">
+          Prévia de desenvolvimento: textos de autorização em rascunho, ainda não aprovados pelo advogado.
+        </p>
+      )}
       <Field id="lf-nome" label="Nome completo">
         <input id="lf-nome" name="full_name" type="text" autoComplete="name" required minLength={3} maxLength={150} className={field} />
       </Field>

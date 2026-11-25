@@ -284,6 +284,8 @@ DOCUMENT_RETENTION_DAYS = env.int("DOCUMENT_RETENTION_DAYS", default=5 * 365)
 # Formulário público do site (Sprint 5). A organização dona do site recebe os leads.
 PUBLIC_ORGANIZATION_ID = env("PUBLIC_ORGANIZATION_ID", default="")
 LEAD_FORM_MIN_SECONDS = env.int("LEAD_FORM_MIN_SECONDS", default=3)
+# Verificação em duas etapas no painel. Ligada por padrão (o painel mostra dados pessoais).
+MFA_REQUIRED = env.bool("MFA_REQUIRED", default=True)
 # Cloudflare Turnstile no formulário público. Vazio = desligado (desenvolvimento).
 TURNSTILE_SECRET_KEY = env("TURNSTILE_SECRET_KEY", default="")
 

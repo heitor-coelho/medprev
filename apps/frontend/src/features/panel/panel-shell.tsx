@@ -7,6 +7,7 @@ import { BrandMark } from "@/components/site/brand-mark";
 import { ApiError, api } from "@/lib/api";
 import { brand } from "@/lib/brand";
 import { type Me, type Role, roleLabel } from "@/types/auth";
+import { Notifications } from "./notifications";
 
 const MeContext = createContext<Me | null>(null);
 
@@ -79,6 +80,7 @@ export function PanelShell({ children }: { children: ReactNode }) {
               );
             })}
           </nav>
+          {(me.role === "ADMIN" || me.role === "OPERATOR") && <Notifications />}
           <button
             type="button"
             onClick={() => void logout()}

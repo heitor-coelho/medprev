@@ -145,7 +145,11 @@ def conclude(
             event_type=events.CONCLUDED,
             aggregate_type="legal_case",
             aggregate_id=str(case.id),
-            payload={"lead_id": str(case.lead_id), "outcome": outcome},
+            payload={
+                "lead_id": str(case.lead_id),
+                "outcome": outcome,
+                "organization_id": str(organization_id),
+            },
         )
     )
     return case

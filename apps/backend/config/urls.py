@@ -7,6 +7,8 @@ from modules.accounts.api.urls import auth_urlpatterns, users_urlpatterns
 from modules.acquisition import api as acquisition_api
 from modules.assessments import api as assessments_api
 from modules.audit.api import AuditLogListView
+from modules.communications import api as comms_api
+from modules.communications.webhooks import WhatsAppWebhookView
 from modules.consent import api as consent_api
 from modules.crm import api as crm_api
 from modules.crm import panel_api as crm_panel
@@ -83,6 +85,14 @@ api_v1: list[URLPattern | URLResolver] = [
         documents_api.DocumentDownloadView.as_view(),
         name="document-download",
     ),
+    path("communications/", comms_api.CommunicationListCreateView.as_view(), name="communications"),
+    path("notifications/", comms_api.NotificationListView.as_view(), name="notifications"),
+    path(
+        "notifications/read-all/",
+        comms_api.NotificationReadAllView.as_view(),
+        name="notifications-read-all",
+    ),
+    path("webhooks/whatsapp/", WhatsAppWebhookView.as_view(), name="webhook-whatsapp"),
     path("legal-cases/", legal_api.CaseListView.as_view(), name="legal-cases"),
     path("legal-cases/<uuid:pk>/", legal_api.CaseDetailView.as_view(), name="legal-case"),
     path("legal-cases/<uuid:pk>/start/", legal_api.CaseStartView.as_view(), name="legal-start"),

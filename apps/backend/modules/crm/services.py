@@ -211,6 +211,7 @@ def submit(sub: Submission) -> Lead:
 
     attribution = getattr(lead, "attribution", None)
     payload = {
+        "organization_id": str(org),
         "uf": lead.uf,
         "income_sources": lead.income_sources,
         "utm_source": attribution.utm_source if attribution else "",

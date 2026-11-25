@@ -210,6 +210,11 @@ CELERY_BEAT_SCHEDULE = {
         "options": {"expires": 30},
     },
     "idempotency-purge": {"task": "idempotency.purge_expired", "schedule": 60 * 60},
+    "communications-retry": {
+        "task": "communications.retry_due",
+        "schedule": 60.0,
+        "options": {"expires": 50},
+    },
     "documents-scan-pending": {
         "task": "documents.scan_pending",
         "schedule": 60.0,
@@ -244,6 +249,22 @@ DOCUMENT_MAX_BYTES = 20 * 1024 * 1024
 DOCUMENT_UPLOAD_URL_SECONDS = 10 * 60
 DOCUMENT_DOWNLOAD_URL_SECONDS = 60
 DOCUMENT_UPLOAD_LINK_DAYS = env.int("DOCUMENT_UPLOAD_LINK_DAYS", default=7)
+# Endereço público do site (links em e-mails e mensagens).
+SITE_BASE_URL = env("SITE_BASE_URL", default=PANEL_BASE_URL)
+
+# WhatsApp Business Platform (Cloud API oficial). Sem credenciais: enviador falso.
+WHATSAPP_SENDER = env("WHATSAPP_SENDER", default="modules.communications.senders.FakeWhatsApp")
+WHATSAPP_API_VERSION = env("WHATSAPP_API_VERSION", default="v23.0")
+WHATSAPP_PHONE_NUMBER_ID = env("WHATSAPP_PHONE_NUMBER_ID", default="")
+WHATSAPP_TOKEN = env("WHATSAPP_TOKEN", default="")
+WHATSAPP_APP_SECRET = env("WHATSAPP_APP_SECRET", default="")
+WHATSAPP_VERIFY_TOKEN = env("WHATSAPP_VERIFY_TOKEN", default="")
+# código interno -> (nome do modelo aprovado na Meta, idioma)
+WHATSAPP_TEMPLATES = {
+    "request_received": (env("WA_TPL_REQUEST_RECEIVED", default="solicitacao_recebida"), "pt_BR"),
+    "document_link": (env("WA_TPL_DOCUMENT_LINK", default="envio_documentos"), "pt_BR"),
+}
+
 # Guarda por 5 anos (prazo de restituição); confirmar a política com o escritório.
 DOCUMENT_RETENTION_DAYS = env.int("DOCUMENT_RETENTION_DAYS", default=5 * 365)
 

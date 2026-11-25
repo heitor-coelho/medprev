@@ -53,4 +53,46 @@ def set_stage_as_lawyer(
     change_stage(viewer, lead_id, stage, note)
 
 
-__all__ = ["LeadSummary", "can_view", "lead_exists", "lead_summary", "set_stage_as_lawyer"]
+@dataclass(frozen=True, slots=True)
+class LeadContact:
+    """Contato para envio de mensagens. Só o módulo de comunicação deve usar."""
+
+    first_name: str
+    email: str
+    phone: str
+
+
+def lead_contact(organization_id: UUID, lead_id: UUID) -> LeadContact | None:
+    lead = Lead.objects.filter(organization_id=organization_id, pk=lead_id).first()
+    if lead is None:
+        return None
+    return LeadContact(first_name=lead.full_name.split()[0], email=lead.email, phone=lead.phone)
+
+
+def leads_by_phone(phone: str) -> list[tuple[UUID, UUID]]:
+    """(organização, lead) com este celular, pela impressão digital (sem descriptografar)."""
+    from shared.utilities.fingerprint import fingerprint, normalize_phone
+
+    fp = fingerprint("phone", normalize_phone(phone))
+    return list(Lead.objects.filter(phone_fingerprint=fp).values_list("organization_id", "id"))
+
+
+def lead_owner(organization_id: UUID, lead_id: UUID) -> UUID | None:
+    return (
+        Lead.objects.filter(organization_id=organization_id, pk=lead_id)
+        .values_list("owner_id", flat=True)
+        .first()
+    )
+
+
+__all__ = [
+    "LeadContact",
+    "LeadSummary",
+    "can_view",
+    "lead_contact",
+    "lead_exists",
+    "lead_owner",
+    "lead_summary",
+    "leads_by_phone",
+    "set_stage_as_lawyer",
+]

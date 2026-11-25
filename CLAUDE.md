@@ -32,6 +32,8 @@ a análise jurídica.
   aprovado por advogado, e texto aprovado nunca muda (nova versão).
 - Atribuição de origem só conta campanha de `modules.acquisition.public.approved_campaign`
   (aprovada por advogado e sem alteração depois da aprovação).
+- Mensagem a médico só por `modules.communications.public.request` (modelos em
+  `communications/templates.py`, sem promessa de valor). Nunca chame e-mail ou WhatsApp direto.
 - Documento só sai do sistema por `documents.services.download_url` (link de 60 s, registrado).
   Armazenamento e antivírus via portas (`shared/infrastructure/storage.py`, `antivirus.py`).
 - Tabela append-only nova: herde `shared.infrastructure.append_only.AppendOnlyModel` e adicione
@@ -115,13 +117,16 @@ docker compose exec -T frontend sh -c 'npm run lint && npm run typecheck && npm 
 - Sprint 8 (documentos: link de envio do médico em /enviar#token, upload direto ao S3 por URL
   assinada, conferência do tipo real + SHA-256 + ClamAV antes de liberar, quarentena, download
   por link de 60 s com registro de acesso append-only; documento limpo move o lead de
-  "Aguardando documentação" e devolve o caso do escritório à análise): concluída, 172 testes.
+  "Aguardando documentação" e devolve o caso do escritório à análise): concluída.
+- Sprint 9 (comunicação: CommunicationGateway em `communications.public.request` confere a
+  autorização na hora do pedido e de novo no envio; e-mail e WhatsApp Cloud API por modelos;
+  confirmação automática do pedido; link de documentos pelo canal autorizado; webhook com
+  assinatura, status e "SAIR" revogando o WhatsApp; notificações internas com sino): concluída,
+  183 testes. Sem credenciais da Meta, o WhatsApp usa um enviador falso que não envia nada.
 - `docker compose up --build` validado de ponta a ponta em 24/11/2026 (Windows, Docker Desktop 29): 8 serviços saudáveis, migrações e `bootstrap_admin` ok.
 
 ## Próximas sprints
 
-9. Comunicação (WhatsApp Cloud API oficial, e-mail, webhooks assinados, `CommunicationGateway`
-   com bloqueio por consentimento) e notificações internas.
 10. Dashboard agregado (fim do MVP). Depois: inteligência de mercado, observabilidade, produção.
 
 Trabalhe uma sprint por vez: testes, lint, mypy e build verdes antes de commitar.

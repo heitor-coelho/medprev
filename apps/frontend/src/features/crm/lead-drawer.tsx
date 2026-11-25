@@ -13,6 +13,7 @@ import {
 } from "@/types/crm";
 import { Tag } from "./leads-board";
 import { DocumentsPanel } from "@/features/documents/documents-panel";
+import { Messages } from "./messages";
 import { Questionnaire } from "./questionnaire";
 import { dateTime } from "./time";
 
@@ -232,6 +233,10 @@ export function LeadDrawer({
 
             <Section title="Documentos">
               <DocumentsPanel leadId={lead.id} canRequest={isStaff} />
+            </Section>
+
+            <Section title="Mensagens">
+              <Messages leadId={lead.id} canSend={isStaff} />
             </Section>
 
             <CaseSummary leadId={lead.id} />

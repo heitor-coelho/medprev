@@ -1,8 +1,93 @@
 # HANDOFF — leia antes de qualquer coisa
 
-Este arquivo passa o projeto para você, Claude Code, rodando no computador do Heitor (Windows).
-O trabalho até aqui foi feito em outra sessão do Claude. Leia este arquivo inteiro e depois o
-`CLAUDE.md`. Em seguida, faça a **Tarefa 1** abaixo.
+> **Mudança de rumo em 25/11/2026: leia a seção 0 primeiro.** Ela substitui o que for contrário
+> nas seções seguintes. As seções 1 a 8 ficam como histórico e contexto.
+
+---
+
+## 0. Modo automático: o sistema roda sem o Heitor
+
+O Heitor não vai atender ninguém nem operar o painel no dia a dia. Quem atende são os advogados,
+pelo WhatsApp do escritório. O sistema precisa **captar, registrar e entregar o médico ao escritório
+sozinho**. O CRM completo, documentos e fluxo jurídico já construídos (Sprints 6 a 9) **não são
+apagados**: ficam desligados por configuração e podem voltar se um dia houver equipe.
+
+### O fluxo que vale agora
+
+1. O médico vê um anúncio ou conteúdo e cai na landing page.
+2. Preenche um formulário curto: **nome, WhatsApp, UF** e as autorizações (caixas desmarcadas).
+   E-mail passa a ser **opcional**. Perguntas extras: no máximo 2, e só se o escritório pedir.
+3. O sistema grava o lead com origem, campanha, data e um **código de protocolo** (ex.: `TM-4821`).
+4. O médico é levado ao **WhatsApp do escritório** por link `https://wa.me/<número>?text=...`, com a
+   mensagem pronta: *"Olá, vim pelo TetoMed, protocolo TM-4821"*. É o médico que inicia a conversa:
+   não usa a API da Meta, não precisa de template aprovado.
+5. O escritório recebe na hora um **e-mail** com os dados do lead.
+6. Os advogados atendem. O Heitor e o Vitor só consultam números e a lista de captados.
+
+### Sprint 10 (em andamento)
+
+Termine o dashboard agregado como está, mas priorize o que o Heitor vai olhar: leads por dia,
+por campanha, por UF e o total encaminhado. Commite antes de começar a Sprint 11.
+
+### Sprint 11 — Modo automático
+
+- **Configuração:** `OPERATION_MODE = "auto" | "assisted"` (padrão `auto`). Em `auto`, os itens de
+  CRM manual (Kanban, mudar etapa à mão, questionário, documentos, casos, envio de mensagens ao
+  médico) somem do menu do painel e suas rotas de escrita respondem 404 ou 403. Nada é apagado.
+- **Protocolo:** campo `protocol` no `Lead`, único, gerado na criação. Formato `<PREFIXO>-<código>`,
+  prefixo de `PROTOCOL_PREFIX` (padrão `TM`), código curto sem caracteres ambíguos (sem 0/O, 1/I/L),
+  gerado com `secrets`. Testar unicidade e colisão.
+- **Número do escritório:** campo `whatsapp_number` (formato E.164, só dígitos) e
+  `notification_emails` na `Organization` do tipo `LAW_FIRM`, editáveis pelo ADMIN no painel.
+  Fallback por variável de ambiente só em desenvolvimento.
+- **Resposta do formulário:** o POST público devolve `protocol` e `whatsapp_url`. A URL monta o texto
+  com marca e protocolo e **nenhum dado pessoal**. A página de sucesso mostra o protocolo, o botão
+  "Falar com o escritório no WhatsApp" e redireciona sozinha em ~2 s (funciona também no WhatsApp Web).
+- **Encaminhamento automático:** no evento de lead criado (outbox), se houver autorização
+  `LAW_FIRM_SHARING` ativa, o lead vai direto para "Encaminhado ao escritório" (registrado no
+  histórico e na auditoria, ator = sistema) e o escritório recebe o e-mail com nome, WhatsApp, UF,
+  protocolo, campanha e data. Sem essa autorização: o lead é gravado, o médico ainda pode ir ao
+  WhatsApp por conta própria, mas **nenhum dado é enviado ao escritório**.
+- **Autorizações do formulário:** o compartilhamento com o escritório é condição para o pedido de
+  contato (é o serviço que o médico está pedindo), em caixa própria, desmarcada e com texto aprovado
+  pelo advogado. Conteúdo educativo continua opcional e separado. Nenhuma mensagem ativa ao médico
+  no modo automático: ele já está no WhatsApp do escritório.
+- **Lista de captados:** tela "Captados" para ADMIN com protocolo, data, campanha, UF, nome e
+  situação; exportação CSV **sem telefone e sem e-mail** por padrão, registrada na auditoria.
+  É a prova do Heitor de quem veio pelo sistema.
+- **Retorno do escritório (opcional):** o advogado pode marcar "Contratou" ou "Não seguiu" num clique.
+  Não é obrigatório para nada funcionar.
+- **Resumo semanal:** e-mail toda segunda para os ADMIN com o número de leads da semana, por
+  campanha e UF (só números agregados).
+- Testes: fluxo completo do formulário ao e-mail do escritório; sem autorização, nada é enviado;
+  URL do WhatsApp sem dados pessoais; menus e rotas desligados em `auto`; protocolo único.
+
+### Sprint 12 — Produção sem babá
+
+Objetivo: o sistema fica no ar e avisa quando algo dá errado, sem ninguém olhando.
+
+- Deploy na VM Oracle Always Free (São Paulo) com Docker Compose de produção, `restart: unless-stopped`,
+  imagens fixadas por digest, Cloudflare na frente (DNS, TLS, WAF, Turnstile).
+- Backup diário cifrado do PostgreSQL no Object Storage e cópia semanal fora da Oracle; teste de
+  restauração documentado.
+- Monitor externo gratuito (ex.: UptimeRobot ou Better Stack) em `/health/ready/` com alerta por
+  e-mail ou push para o Heitor; Sentry gratuito para erros, sem dados pessoais.
+- Atualizações automáticas de segurança do sistema operacional; Dependabot ou Renovate para
+  dependências; rotação de logs; alerta de disco cheio.
+- Runbook curto em `docs/operacao.md`: o que fazer se o alerta tocar, como restaurar backup, como
+  trocar o número do WhatsApp do escritório.
+
+### Fora de escopo por enquanto
+
+Inteligência de mercado, WhatsApp Cloud API para falar com o médico, CRM operado por equipe,
+upload de documentos pelo médico. O código existente fica, desligado.
+
+### O que ainda depende de pessoas (diga isso ao Heitor quando fizer sentido)
+
+- O advogado aprova os textos de autorização e as campanhas (uma vez por versão).
+- Alguém cria e paga os anúncios; sem tráfego não chega médico.
+- O escritório responde no WhatsApp.
+- Manutenção leve: responder a alertas e aceitar atualizações de tempos em tempos.
 
 ---
 

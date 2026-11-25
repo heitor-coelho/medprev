@@ -1,6 +1,6 @@
 # CLAUDE.md — contexto do projeto
 
-> Primeira vez aqui? Leia `HANDOFF.md` antes de tudo: tem o histórico, o negócio e a tarefa inicial.
+> Leia a **seção 0 do `HANDOFF.md`** (modo automático, 25/11/2026): ela define o escopo atual.
 
 MedPrev é o **nome interno**. A marca pública vem de `BRAND_NAME` (padrão TetoMed; ADR-012),
 porque já existe uma empresa de saúde chamada Medprev.
@@ -127,6 +127,16 @@ docker compose exec -T frontend sh -c 'npm run lint && npm run typecheck && npm 
 
 ## Próximas sprints
 
-10. Dashboard agregado (fim do MVP). Depois: inteligência de mercado, observabilidade, produção.
+Escopo atual: **modo automático** (seção 0 do `HANDOFF.md`). O sistema capta, grava com protocolo,
+leva o médico ao WhatsApp do escritório e avisa o escritório por e-mail, sem ninguém operando.
+
+10. Dashboard agregado (em andamento): leads por dia, campanha, UF e encaminhados.
+11. Modo automático: `OPERATION_MODE`, protocolo, `whatsapp_url`, encaminhamento e e-mail
+    automáticos, tela "Captados" com CSV sem contato, resumo semanal.
+12. Produção sem babá: deploy na Oracle, backups, monitor externo, Sentry, atualizações automáticas,
+    runbook.
+
+Fora de escopo agora: inteligência de mercado, WhatsApp Cloud API para o médico, CRM operado por
+equipe, documentos pelo médico (código existente fica desligado, não apagar).
 
 Trabalhe uma sprint por vez: testes, lint, mypy e build verdes antes de commitar.

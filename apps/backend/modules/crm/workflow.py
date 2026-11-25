@@ -8,6 +8,7 @@ from django.db import transaction
 from django.db.models import Count, QuerySet
 
 from modules.accounts.public import is_active_member
+from modules.assessments.public import status as assessment_status
 from modules.audit.public import record as audit
 from modules.consent.public import Channel, Purpose, active_grant, subjects_with_active_grant
 from shared.domain.events import DomainEvent
@@ -134,6 +135,12 @@ def change_stage(viewer: Viewer, lead_id: UUID, target: str, note: str = "") -> 
         and active_grant(lead.id, Purpose.LAW_FIRM_SHARING, Channel.NONE) is None
     ):
         raise LeadError("O médico não autorizou o encaminhamento ao escritório.")
+    if target in (Lead.Stage.PREQUALIFIED, Lead.Stage.FORWARDED):
+        questionnaire = assessment_status(lead.id)
+        if not questionnaire.completed:
+            raise LeadError("Preencha o questionário preliminar antes desta etapa.")
+        if target == Lead.Stage.FORWARDED and not questionnaire.wants_law_firm_review:
+            raise LeadError("O médico não pediu a avaliação do escritório no questionário.")
     if target in (Lead.Stage.NOT_VIABLE, Lead.Stage.CLOSED) and not note.strip():
         raise LeadError("Registre o motivo em uma nota.")
 
@@ -160,7 +167,11 @@ def change_stage(viewer: Viewer, lead_id: UUID, target: str, note: str = "") -> 
             event_type=events.STAGE_CHANGED,
             aggregate_type="lead",
             aggregate_id=str(lead.id),
-            payload={"from": previous, "to": target},
+            payload={
+                "from": previous,
+                "to": target,
+                "organization_id": str(viewer.organization_id),
+            },
         )
     )
     return lead

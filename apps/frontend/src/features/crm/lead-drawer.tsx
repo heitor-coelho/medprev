@@ -12,7 +12,64 @@ import {
   incomeLabel,
 } from "@/types/crm";
 import { Tag } from "./leads-board";
+import { Questionnaire } from "./questionnaire";
 import { dateTime } from "./time";
+
+interface CaseRow {
+  id: string;
+  status_label: string;
+}
+interface CaseDecision {
+  id: string;
+  kind: string;
+  kind_label: string;
+  documents: string[];
+  reasoning: string;
+  occurred_at: string;
+}
+
+/** Situação no escritório e pedidos de documentos, para a equipe acompanhar. */
+function CaseSummary({ leadId }: { leadId: string }) {
+  const [rows, setRows] = useState<CaseRow[]>([]);
+  const [requests, setRequests] = useState<CaseDecision[]>([]);
+
+  useEffect(() => {
+    let alive = true;
+    api<CaseRow[]>(`/legal-cases/?lead_id=${leadId}`)
+      .then(async (list) => {
+        if (!alive) return;
+        setRows(list);
+        if (list[0]) {
+          const detail = await api<{ decisions: CaseDecision[] }>(`/legal-cases/${list[0].id}/`);
+          if (alive) setRequests(detail.decisions.filter((d) => d.kind === "DOCUMENTS_REQUESTED"));
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [leadId]);
+
+  if (rows.length === 0) return null;
+  return (
+    <Section title="Escritório">
+      <p className="text-sm">
+        Caso: <b>{rows[0].status_label}</b>
+      </p>
+      {requests.map((r) => (
+        <div key={r.id} className="mt-2 rounded-lg bg-brand-50 px-3 py-2 text-[13.5px]">
+          <b>Documentos pedidos em {dateTime(r.occurred_at)}:</b>
+          <ul className="ml-4 list-disc">
+            {r.documents.map((d) => (
+              <li key={d}>{d}</li>
+            ))}
+          </ul>
+          {r.reasoning && <p className="mt-1 text-muted">{r.reasoning}</p>}
+        </div>
+      ))}
+    </Section>
+  );
+}
 
 const STAFF_TARGETS: Stage[] = [
   "NEW",
@@ -167,6 +224,12 @@ export function LeadDrawer({
                 </p>
               )}
             </Section>
+
+            <Section title="Questionário preliminar">
+              <Questionnaire leadId={lead.id} canEdit={isStaff} onSaved={onChanged} />
+            </Section>
+
+            <CaseSummary leadId={lead.id} />
 
             {isStaff && (
               <Section title="Responsável">

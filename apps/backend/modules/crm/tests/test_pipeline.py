@@ -5,6 +5,7 @@ import pytest
 from django.db import connection
 
 from modules.accounts.models import Membership
+from modules.assessments import services as assessments
 from modules.audit.models import AuditLog
 from modules.consent import services as consent
 from modules.consent.models import Channel, Purpose, Source
@@ -106,6 +107,20 @@ def make_lead(
     return lead
 
 
+ANSWERS = {
+    "multiple_jobs": "YES",
+    "different_establishments": "YES",
+    "individual_contributor": "NO",
+    "period": "LAST_5_YEARS",
+    "has_cnis_access": "YES",
+    "wants_law_firm_review": True,
+}
+
+
+def answer(org: Any, lead: Lead, **over: Any) -> None:
+    assessments.submit(org.id, lead.id, uuid.uuid4(), {**ANSWERS, **over})
+
+
 def move(client: Any, lead: Lead, stage: str, note: str = "") -> Any:
     return client.post(
         f"/api/v1/leads/{lead.id}/stage/",
@@ -152,6 +167,7 @@ def test_forwarding_requires_sharing_authorization(org, people):
     assert "autorizou" in res.json()["detail"]
 
     ok = make_lead(org, Stage.DOCUMENTS_RECEIVED)
+    answer(org, ok)
     res = move(people["operator"], ok, Stage.FORWARDED)
     assert res.status_code == 200
     assert res.json()["stage"] == Stage.FORWARDED
@@ -241,3 +257,22 @@ def test_search_by_exact_email_without_decrypting(org, people):
     livia = make_lead(org, name="Dra. Lívia")
     assert board_ids(people["operator"], q=target.email.upper()) == {str(target.id)}
     assert board_ids(people["operator"], q="lívia") == {str(livia.id)}
+
+
+def test_prequalification_requires_the_questionnaire(org, people):
+    lead = make_lead(org, Stage.IN_SERVICE)
+    res = move(people["operator"], lead, Stage.PREQUALIFIED)
+    assert res.status_code == 409
+    assert "questionário" in res.json()["detail"]
+    answer(org, lead)
+    assert move(people["operator"], lead, Stage.PREQUALIFIED).status_code == 200
+
+
+def test_forwarding_requires_the_doctor_to_want_the_review(org, people):
+    lead = make_lead(org, Stage.DOCUMENTS_RECEIVED)
+    answer(org, lead, wants_law_firm_review=False)
+    res = move(people["operator"], lead, Stage.FORWARDED)
+    assert res.status_code == 409
+    assert "não pediu" in res.json()["detail"]
+    answer(org, lead)  # nova versão: agora quer a avaliação
+    assert move(people["operator"], lead, Stage.FORWARDED).status_code == 200

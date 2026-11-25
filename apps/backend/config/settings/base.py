@@ -186,6 +186,7 @@ SPECTACULAR_SETTINGS = {
     "ENUM_NAME_OVERRIDES": {
         "ConsentChannelEnum": "modules.consent.models.Channel",
         "CampaignChannelEnum": "modules.acquisition.models.Campaign.Channel",
+        "AssessmentAnswerEnum": "modules.assessments.models.Answer",
     },
 }
 

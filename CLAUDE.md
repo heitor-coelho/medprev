@@ -72,6 +72,9 @@ docker compose exec api python manage.py seed_demo        # só DEBUG: leads fic
 
 ### No Windows do Heitor (sem Python nem node_modules no host)
 
+O `next dev` no Docker não percebe alterações feitas no Windows: depois de mudar o frontend,
+rode `docker compose restart frontend` (ou ative o compartilhamento sincronizado do Docker Desktop).
+
 Rode tudo dentro dos containers:
 
 ```bash
@@ -100,13 +103,15 @@ docker compose exec -T frontend sh -c 'npm run lint && npm run typecheck && npm 
   /api para o serviço `api` (API_INTERNAL_URL).
 - Sprint 6 (CRM: funil de 13 etapas com regras por papel em `crm/pipeline.py`, histórico
   append-only com notas cifradas, responsável, auditoria de abertura de ficha, advogado só vê
-  encaminhados com autorização; painel com menu e Kanban em /painel/leads): concluída, 150 testes.
+  encaminhados com autorização; painel com menu e Kanban em /painel/leads): concluída.
+- Sprint 7 (questionário preliminar versionado, sem parecer; pré-qualificação exige questionário e
+  encaminhar exige "quer a avaliação"; caso do escritório aberto pelo outbox ao encaminhar, com
+  pedidos de documentos e conclusão justificada append-only; telas Textos de autorização,
+  Campanhas e Casos): concluída, 161 testes.
 - `docker compose up --build` validado de ponta a ponta em 24/11/2026 (Windows, Docker Desktop 29): 8 serviços saudáveis, migrações e `bootstrap_admin` ok.
 
 ## Próximas sprints
 
-7. Questionário preliminar, encaminhamento ao escritório (legal_workflow) e telas do advogado
-   (aprovar textos de autorização e campanhas).
 8–9. Documentos (upload pré-assinado, antivírus, URLs de 60 s) e comunicação (WhatsApp Cloud API
    oficial, e-mail, webhooks assinados, `CommunicationGateway` com bloqueio por consentimento).
 10. Dashboard agregado (fim do MVP). Depois: inteligência de mercado, observabilidade, produção.

@@ -5,10 +5,12 @@ from drf_spectacular.views import SpectacularAPIView, SpectacularRedocView
 
 from modules.accounts.api.urls import auth_urlpatterns, users_urlpatterns
 from modules.acquisition import api as acquisition_api
+from modules.assessments import api as assessments_api
 from modules.audit.api import AuditLogListView
 from modules.consent import api as consent_api
 from modules.crm import api as crm_api
 from modules.crm import panel_api as crm_panel
+from modules.legal_workflow import api as legal_api
 from modules.organizations.api import CurrentOrganizationView
 from shared.infrastructure.health.views import liveness, readiness
 
@@ -41,6 +43,26 @@ api_v1: list[URLPattern | URLResolver] = [
     path("leads/<uuid:pk>/stage/", crm_panel.LeadStageView.as_view(), name="lead-stage"),
     path("leads/<uuid:pk>/owner/", crm_panel.LeadOwnerView.as_view(), name="lead-owner"),
     path("leads/<uuid:pk>/notes/", crm_panel.LeadNotesView.as_view(), name="lead-notes"),
+    path("assessments/", assessments_api.AssessmentListCreateView.as_view(), name="assessments"),
+    path(
+        "assessments/<uuid:pk>/",
+        assessments_api.AssessmentDetailView.as_view(),
+        name="assessment-detail",
+    ),
+    path("legal-cases/", legal_api.CaseListView.as_view(), name="legal-cases"),
+    path("legal-cases/<uuid:pk>/", legal_api.CaseDetailView.as_view(), name="legal-case"),
+    path("legal-cases/<uuid:pk>/start/", legal_api.CaseStartView.as_view(), name="legal-start"),
+    path(
+        "legal-cases/<uuid:pk>/request-documents/",
+        legal_api.CaseRequestDocumentsView.as_view(),
+        name="legal-request-documents",
+    ),
+    path(
+        "legal-cases/<uuid:pk>/conclude/",
+        legal_api.CaseConcludeView.as_view(),
+        name="legal-conclude",
+    ),
+    path("legal-cases/<uuid:pk>/hired/", legal_api.CaseHiredView.as_view(), name="legal-hired"),
     path("campaigns/", acquisition_api.CampaignListCreateView.as_view(), name="campaigns"),
     path(
         "campaigns/<uuid:pk>/", acquisition_api.CampaignDetailView.as_view(), name="campaign-detail"

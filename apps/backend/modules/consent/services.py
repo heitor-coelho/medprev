@@ -1,7 +1,7 @@
 """Casos de uso de consentimento."""
 
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any
 from uuid import UUID
 
@@ -131,6 +131,29 @@ def latest_record(subject_id: UUID, purpose: str, channel: str) -> ConsentRecord
     )
 
 
+def _locked_latest(subject_id: UUID, purpose: str, channel: str) -> ConsentRecord | None:
+    """Último registro, travado: concessões e revogações simultâneas do mesmo par entram em fila."""
+    return (
+        ConsentRecord.objects.select_for_update()
+        .filter(subject_id=subject_id, purpose=purpose, channel=channel)
+        .order_by("-occurred_at", "-id")
+        .first()
+    )
+
+
+def _next_time(last: ConsentRecord | None) -> datetime:
+    """Horário do novo registro, sempre depois do último do mesmo par.
+
+    O estado atual é o registro mais recente; se o relógio da máquina voltar
+    (ajuste de NTP, máquina virtual), uma revogação não pode ficar "antes" da
+    concessão que ela revoga.
+    """
+    now = timezone.now()
+    if last is not None and now <= last.occurred_at:
+        return last.occurred_at + timedelta(microseconds=1)
+    return now
+
+
 def _evidence(text: ConsentText, evidence: dict[str, Any] | None) -> dict[str, Any]:
     data = dict(evidence or {})
     data["text_sha256"] = text.body_sha256
@@ -160,7 +183,7 @@ def grant(
     text = current_text(organization_id, purpose, channel)
     if text is None:
         raise ConsentError("Não há texto aprovado por advogado para esta autorização.")
-    last = latest_record(subject_id, purpose, channel)
+    last = _locked_latest(subject_id, purpose, channel)
     if last and last.action == ConsentRecord.Action.GRANTED and last.text_id == text.id:
         return last
     rec = ConsentRecord.objects.create(
@@ -173,6 +196,7 @@ def grant(
         source=source,
         evidence=_evidence(text, evidence),
         actor_id=actor_id,
+        occurred_at=_next_time(last),
     )
     _after(rec, "consent.granted", events.GRANTED)
     return rec
@@ -191,7 +215,7 @@ def revoke(
     evidence: dict[str, Any] | None = None,
 ) -> ConsentRecord:
     _validate_pair(purpose, channel)
-    last = latest_record(subject_id, purpose, channel)
+    last = _locked_latest(subject_id, purpose, channel)
     if last is None or last.organization_id != organization_id:
         raise ConsentError("Não há autorização registrada para revogar.")
     if last.action == ConsentRecord.Action.REVOKED:
@@ -209,6 +233,7 @@ def revoke(
         source=source,
         evidence=_evidence(last.text, data),
         actor_id=actor_id,
+        occurred_at=_next_time(last),
     )
     _after(rec, "consent.revoked", events.REVOKED)
     return rec

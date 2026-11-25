@@ -246,3 +246,19 @@ def test_subject_manages_own_consents_with_signed_link(client, org, approved_wa)
     assert last.source == Source.SELF_SERVICE
 
     assert client.get("/api/v1/consents/preferences/token-falso/").status_code == 404
+
+
+def test_revocation_wins_even_if_the_clock_goes_back(org, approved_wa, monkeypatch):
+    """Relógio da máquina voltando (NTP, VM) não pode fazer a revogação "sumir"."""
+    from datetime import timedelta
+
+    subject = uuid.uuid4()
+    granted = grant(org, subject)
+    past = granted.occurred_at - timedelta(seconds=30)
+    monkeypatch.setattr("modules.consent.services.timezone.now", lambda: past)
+    revoked = services.revoke(
+        organization_id=org.id, subject_id=subject, source=Source.SELF_SERVICE, **WA
+    )
+    assert revoked.occurred_at > granted.occurred_at
+    assert services.active_grant(subject, **WA) is None
+    assert [s.granted for s in services.current_state(subject)] == [False]

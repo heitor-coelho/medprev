@@ -6,6 +6,6 @@ Outros módulos só podem importar deste arquivo e de `events.py`.
   posterior), usada para atribuir a origem de um lead.
 """
 
-from .services import ApprovedCampaign, approved_campaign
+from .services import ApprovedCampaign, approved_campaign, campaign_names, spend_by_campaign
 
-__all__ = ["ApprovedCampaign", "approved_campaign"]
+__all__ = ["ApprovedCampaign", "approved_campaign", "campaign_names", "spend_by_campaign"]

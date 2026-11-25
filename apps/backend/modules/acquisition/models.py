@@ -75,3 +75,23 @@ class Campaign(BaseModel):
         data = {f: getattr(self, f) for f in REVIEWED_FIELDS}
         raw = json.dumps(data, sort_keys=True, ensure_ascii=False).encode("utf-8")
         return hashlib.sha256(raw).hexdigest()
+
+
+class CampaignSpend(models.Model):
+    """Investimento lançado pela equipe para uma campanha em um mês."""
+
+    campaign = models.ForeignKey(Campaign, on_delete=models.CASCADE, related_name="spends")
+    month = models.DateField(help_text="Primeiro dia do mês.")
+    amount = models.DecimalField(max_digits=12, decimal_places=2)
+    created_by = models.UUIDField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["campaign", "month"], name="campaign_spend_month_unique"
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.campaign_id} {self.month:%m/%Y}: {self.amount}"

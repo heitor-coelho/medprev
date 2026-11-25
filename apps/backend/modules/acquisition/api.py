@@ -146,3 +146,41 @@ class CampaignArchiveView(APIView):
         _get(request, pk)
         m = current_membership(request)
         return Response(CampaignSerializer(services.archive(pk, m.organization_id, m.user_id)).data)
+
+
+class SpendSerializer(serializers.Serializer[dict[str, Any]]):
+    month = serializers.DateField(help_text="Qualquer dia do mês; vale o mês inteiro.")
+    amount = serializers.DecimalField(max_digits=12, decimal_places=2, min_value=0)
+
+
+class CampaignSpendView(APIView):
+    """Investimento mensal de uma campanha (para o custo por interessado)."""
+
+    def get_permissions(self) -> list[Any]:
+        roles = (
+            (Role.ADMIN,)
+            if self.request.method == "POST"
+            else (Role.ADMIN, Role.OPERATOR, Role.ANALYST)
+        )
+        return [require_roles(*roles)()]
+
+    @extend_schema(responses=SpendSerializer(many=True))
+    def get(self, request: Request, pk: UUID) -> Response:
+        campaign = _get(request, pk)
+        rows = campaign.spends.order_by("-month").values("month", "amount")
+        return Response(SpendSerializer(list(rows), many=True).data)  # type: ignore[arg-type]
+
+    @extend_schema(request=SpendSerializer, responses=SpendSerializer)
+    def post(self, request: Request, pk: UUID) -> Response:
+        _get(request, pk)
+        data = SpendSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        m = current_membership(request)
+        spend = services.set_spend(
+            pk,
+            m.organization_id,
+            m.user_id,
+            data.validated_data["month"],
+            data.validated_data["amount"],
+        )
+        return Response(SpendSerializer({"month": spend.month, "amount": spend.amount}).data)

@@ -13,7 +13,7 @@ from shared.exceptions import DomainError, PermissionDeniedError
 from shared.infrastructure.outbox.service import publish_event
 
 from . import events
-from .models import REVIEWED_FIELDS, Campaign
+from .models import REVIEWED_FIELDS, Campaign, CampaignSpend
 
 Status = Campaign.Status
 EDITABLE_FIELDS = REVIEWED_FIELDS
@@ -164,3 +164,43 @@ def approved_campaign(organization_id: UUID, utm_campaign: str) -> ApprovedCampa
     if c is None or c.approved_content_sha256 != c.content_sha256():
         return None
     return ApprovedCampaign(id=c.id, name=c.name, channel=c.channel, utm_campaign=c.utm_campaign)
+
+
+@transaction.atomic
+def set_spend(
+    campaign_id: UUID, organization_id: UUID, actor_id: UUID, month: Any, amount: Any
+) -> CampaignSpend:
+    campaign = Campaign.objects.filter(pk=campaign_id, organization_id=organization_id).first()
+    if campaign is None:
+        raise CampaignError("Campanha não encontrada.")
+    if amount < 0:
+        raise CampaignError("O investimento não pode ser negativo.")
+    spend, _ = CampaignSpend.objects.update_or_create(
+        campaign=campaign,
+        month=month.replace(day=1),
+        defaults={"amount": amount, "created_by": actor_id},
+    )
+    _audit("campaign.spend_set", campaign, actor_id, month=str(spend.month), amount=str(amount))
+    return spend
+
+
+def spend_by_campaign(organization_id: UUID, since: Any, until: Any) -> dict[str, Any]:
+    """Investimento por campanha nos meses que tocam o período."""
+    rows = CampaignSpend.objects.filter(
+        campaign__organization_id=organization_id,
+        month__gte=since.replace(day=1),
+        month__lte=until,
+    ).values_list("campaign_id", "amount")
+    totals: dict[str, Any] = {}
+    for cid, amount in rows:
+        totals[str(cid)] = totals.get(str(cid), 0) + amount
+    return totals
+
+
+def campaign_names(organization_id: UUID) -> dict[str, tuple[str, str]]:
+    return {
+        str(cid): (name, utm)
+        for cid, name, utm in Campaign.objects.filter(organization_id=organization_id).values_list(
+            "id", "name", "utm_campaign"
+        )
+    }

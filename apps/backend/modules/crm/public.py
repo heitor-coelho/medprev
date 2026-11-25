@@ -4,6 +4,7 @@ Outros módulos só podem importar deste arquivo e de `events.py`.
 """
 
 from dataclasses import dataclass
+from typing import Any
 from uuid import UUID
 
 from .models import Lead
@@ -85,12 +86,24 @@ def lead_owner(organization_id: UUID, lead_id: UUID) -> UUID | None:
     )
 
 
+def lead_metrics(organization_id: UUID, since: Any, until: Any) -> dict[str, Any]:
+    """Agregados de leads criados no período (contagens, nunca dados pessoais)."""
+    from . import metrics
+
+    return {
+        **metrics.lead_counts(organization_id, since, until),
+        **metrics.funnel_and_times(organization_id, since, until),
+        "stage_labels": metrics.stage_labels(),
+    }
+
+
 __all__ = [
     "LeadContact",
     "LeadSummary",
     "can_view",
     "lead_contact",
     "lead_exists",
+    "lead_metrics",
     "lead_owner",
     "lead_summary",
     "leads_by_phone",

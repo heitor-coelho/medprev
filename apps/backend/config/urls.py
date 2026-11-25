@@ -5,6 +5,7 @@ from drf_spectacular.views import SpectacularAPIView, SpectacularRedocView
 
 from modules.accounts.api.urls import auth_urlpatterns, users_urlpatterns
 from modules.acquisition import api as acquisition_api
+from modules.analytics import api as analytics_api
 from modules.assessments import api as assessments_api
 from modules.audit.api import AuditLogListView
 from modules.communications import api as comms_api
@@ -107,6 +108,21 @@ api_v1: list[URLPattern | URLResolver] = [
         name="legal-conclude",
     ),
     path("legal-cases/<uuid:pk>/hired/", legal_api.CaseHiredView.as_view(), name="legal-hired"),
+    path("analytics/visit/", analytics_api.VisitView.as_view(), name="analytics-visit"),
+    path("analytics/overview/", analytics_api.OverviewView.as_view(), name="analytics-overview"),
+    path(
+        "analytics/acquisition/",
+        analytics_api.AcquisitionView.as_view(),
+        name="analytics-acquisition",
+    ),
+    path(
+        "analytics/conversion/", analytics_api.ConversionView.as_view(), name="analytics-conversion"
+    ),
+    path(
+        "campaigns/<uuid:pk>/spend/",
+        acquisition_api.CampaignSpendView.as_view(),
+        name="campaign-spend",
+    ),
     path("campaigns/", acquisition_api.CampaignListCreateView.as_view(), name="campaigns"),
     path(
         "campaigns/<uuid:pk>/", acquisition_api.CampaignDetailView.as_view(), name="campaign-detail"

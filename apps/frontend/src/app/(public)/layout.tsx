@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { BrandMark } from "@/components/site/brand-mark";
 import { wrap } from "@/components/site/wrap";
+import { VisitBeacon } from "@/features/analytics/visit-beacon";
 import { brand } from "@/lib/brand";
 
 const nav = [
@@ -45,6 +46,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
         </div>
       </header>
 
+      <VisitBeacon />
       <main className="flex-1">{children}</main>
 
       <footer className="bg-ink text-[14.5px] text-[#AEBBCB]">

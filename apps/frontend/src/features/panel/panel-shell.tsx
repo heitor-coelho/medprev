@@ -20,6 +20,7 @@ export function useMe(): Me {
 
 const NAV: { href: string; label: string; roles: Role[] }[] = [
   { href: "/painel", label: "Início", roles: ["ADMIN", "OPERATOR", "LAWYER", "ANALYST"] },
+  { href: "/painel/indicadores", label: "Indicadores", roles: ["ADMIN", "OPERATOR", "ANALYST"] },
   { href: "/painel/leads", label: "Leads", roles: ["ADMIN", "OPERATOR", "LAWYER"] },
   { href: "/painel/casos", label: "Casos do escritório", roles: ["ADMIN", "OPERATOR", "LAWYER"] },
   { href: "/painel/campanhas", label: "Campanhas", roles: ["ADMIN", "OPERATOR", "LAWYER", "ANALYST"] },

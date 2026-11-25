@@ -123,6 +123,9 @@ docker compose exec -T frontend sh -c 'npm run lint && npm run typecheck && npm 
   confirmação automática do pedido; link de documentos pelo canal autorizado; webhook com
   assinatura, status e "SAIR" revogando o WhatsApp; notificações internas com sino): concluída,
   183 testes. Sem credenciais da Meta, o WhatsApp usa um enviador falso que não envia nada.
+- Sprint 10 (indicadores agregados: visitas contadas sem cookie nem IP, robôs fora; leads por dia,
+  campanha, UF e origem; encaminhados; funil; custo por lead com investimento mensal por campanha;
+  tela /painel/indicadores): concluída, 188 testes.
 - `docker compose up --build` validado de ponta a ponta em 24/11/2026 (Windows, Docker Desktop 29): 8 serviços saudáveis, migrações e `bootstrap_admin` ok.
 
 ## Próximas sprints
@@ -130,7 +133,6 @@ docker compose exec -T frontend sh -c 'npm run lint && npm run typecheck && npm 
 Escopo atual: **modo automático** (seção 0 do `HANDOFF.md`). O sistema capta, grava com protocolo,
 leva o médico ao WhatsApp do escritório e avisa o escritório por e-mail, sem ninguém operando.
 
-10. Dashboard agregado (em andamento): leads por dia, campanha, UF e encaminhados.
 11. Modo automático: `OPERATION_MODE`, protocolo, `whatsapp_url`, encaminhamento e e-mail
     automáticos, tela "Captados" com CSV sem contato, resumo semanal.
 12. Produção sem babá: deploy na Oracle, backups, monitor externo, Sentry, atualizações automáticas,

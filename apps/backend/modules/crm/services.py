@@ -21,7 +21,7 @@ from shared.infrastructure.outbox.service import publish_event
 from shared.utilities.fingerprint import fingerprint, normalize_email, normalize_phone
 
 from . import events
-from .models import Lead, LeadAttribution
+from .models import Lead, LeadActivity, LeadAttribution
 
 logger = logging.getLogger(__name__)
 
@@ -191,6 +191,12 @@ def submit(sub: Submission) -> Lead:
             lead.phone_fingerprint = fingerprint("phone", phone)
             fields += ["phone", "phone_fingerprint"]
         lead.save(update_fields=fields)
+
+    LeadActivity.objects.create(
+        lead=lead,
+        kind=LeadActivity.Kind.CREATED if created else LeadActivity.Kind.RESUBMITTED,
+        data={"consents": [f"{p}/{c}" for p, c in consents]},
+    )
 
     evidence = {**sub.evidence, "form_version": FORM_VERSION}
     for purpose, channel in consents:

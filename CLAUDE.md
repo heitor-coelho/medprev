@@ -66,6 +66,8 @@ npm run lint && npm run typecheck && npm run build
 docker compose up --build
 docker compose exec api python manage.py bootstrap_admin --org-name X --email Y --name Z
 docker compose exec api python manage.py seed_consent_texts --org-id <id>   # rascunhos p/ o advogado
+docker compose exec api python manage.py seed_demo_user   # só DEBUG: operador fictício (senha + MFA)
+docker compose exec api python manage.py seed_demo        # só DEBUG: leads fictícios
 ```
 
 ### No Windows do Heitor (sem Python nem node_modules no host)
@@ -96,11 +98,15 @@ docker compose exec -T frontend sh -c 'npm run lint && npm run typecheck && npm 
   autorizações): concluída, 125 testes. O formulário só abre depois que o advogado aprovar os 4
   textos (`seed_consent_texts` cria os rascunhos). Corrigido: frontend no Docker agora repassa
   /api para o serviço `api` (API_INTERNAL_URL).
+- Sprint 6 (CRM: funil de 13 etapas com regras por papel em `crm/pipeline.py`, histórico
+  append-only com notas cifradas, responsável, auditoria de abertura de ficha, advogado só vê
+  encaminhados com autorização; painel com menu e Kanban em /painel/leads): concluída, 150 testes.
 - `docker compose up --build` validado de ponta a ponta em 24/11/2026 (Windows, Docker Desktop 29): 8 serviços saudáveis, migrações e `bootstrap_admin` ok.
 
 ## Próximas sprints
 
-6–7. CRM (pipeline de 13 estágios, Kanban), questionário preliminar, encaminhamento ao escritório.
+7. Questionário preliminar, encaminhamento ao escritório (legal_workflow) e telas do advogado
+   (aprovar textos de autorização e campanhas).
 8–9. Documentos (upload pré-assinado, antivírus, URLs de 60 s) e comunicação (WhatsApp Cloud API
    oficial, e-mail, webhooks assinados, `CommunicationGateway` com bloqueio por consentimento).
 10. Dashboard agregado (fim do MVP). Depois: inteligência de mercado, observabilidade, produção.

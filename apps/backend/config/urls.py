@@ -8,6 +8,7 @@ from modules.acquisition import api as acquisition_api
 from modules.audit.api import AuditLogListView
 from modules.consent import api as consent_api
 from modules.crm import api as crm_api
+from modules.crm import panel_api as crm_panel
 from modules.organizations.api import CurrentOrganizationView
 from shared.infrastructure.health.views import liveness, readiness
 
@@ -34,6 +35,12 @@ api_v1: list[URLPattern | URLResolver] = [
     ),
     path("leads/form/", crm_api.LeadFormView.as_view(), name="lead-form"),
     path("leads/", crm_api.LeadCreateView.as_view(), name="leads"),
+    path("leads/board/", crm_panel.LeadBoardView.as_view(), name="lead-board"),
+    path("leads/team/", crm_panel.TeamView.as_view(), name="lead-team"),
+    path("leads/<uuid:pk>/", crm_panel.LeadDetailView.as_view(), name="lead-detail"),
+    path("leads/<uuid:pk>/stage/", crm_panel.LeadStageView.as_view(), name="lead-stage"),
+    path("leads/<uuid:pk>/owner/", crm_panel.LeadOwnerView.as_view(), name="lead-owner"),
+    path("leads/<uuid:pk>/notes/", crm_panel.LeadNotesView.as_view(), name="lead-notes"),
     path("campaigns/", acquisition_api.CampaignListCreateView.as_view(), name="campaigns"),
     path(
         "campaigns/<uuid:pk>/", acquisition_api.CampaignDetailView.as_view(), name="campaign-detail"

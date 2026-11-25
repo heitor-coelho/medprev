@@ -5,9 +5,12 @@ mercado). E-mail e telefone ficam cifrados; a impressão digital (HMAC) serve
 para encontrar envios repetidos sem guardar o dado em claro.
 """
 
+import uuid
+
 from django.db import models
 from django.utils import timezone
 
+from shared.infrastructure.append_only import AppendOnlyModel, AppendOnlyQuerySet
 from shared.infrastructure.crypto import EncryptedTextField
 from shared.infrastructure.models import BaseModel
 
@@ -78,3 +81,35 @@ class LeadAttribution(BaseModel):
 
     def __str__(self) -> str:
         return f"{self.utm_source}/{self.utm_campaign}"
+
+
+class LeadActivityQuerySet(AppendOnlyQuerySet["LeadActivity"]):
+    pass
+
+
+class LeadActivity(AppendOnlyModel):
+    """Histórico do atendimento (append-only). Notas ficam cifradas."""
+
+    class Kind(models.TextChoices):
+        CREATED = "CREATED", "Pedido recebido pelo site"
+        RESUBMITTED = "RESUBMITTED", "Novo envio do formulário"
+        STAGE_CHANGED = "STAGE_CHANGED", "Mudança de etapa"
+        OWNER_CHANGED = "OWNER_CHANGED", "Mudança de responsável"
+        NOTE = "NOTE", "Nota"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid7, editable=False)
+    lead = models.ForeignKey(Lead, on_delete=models.PROTECT, related_name="activities")
+    kind = models.CharField(max_length=16, choices=Kind.choices)
+    actor_id = models.UUIDField(null=True, blank=True)
+    # Dados estruturados sem PII: etapas de/para, ids de responsável.
+    data = models.JSONField(default=dict, blank=True)
+    note = EncryptedTextField(blank=True)
+    occurred_at = models.DateTimeField(default=timezone.now)
+
+    objects = LeadActivityQuerySet.as_manager()
+
+    class Meta:
+        indexes = [models.Index(fields=["lead", "-occurred_at"], name="lead_activity_idx")]
+
+    def __str__(self) -> str:
+        return f"{self.lead_id} {self.kind}"

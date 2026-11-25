@@ -278,6 +278,18 @@ def active_grant(subject_id: UUID, purpose: str, channel: str) -> ConsentRecord 
     return last
 
 
+def subjects_with_active_grant(subject_ids: list[UUID], purpose: str, channel: str) -> set[UUID]:
+    """Quais titulares da lista têm a autorização em vigor (consulta em lote)."""
+    latest: dict[UUID, str] = {}
+    for subject_id, action in (
+        ConsentRecord.objects.filter(subject_id__in=subject_ids, purpose=purpose, channel=channel)
+        .order_by("occurred_at", "id")
+        .values_list("subject_id", "action")
+    ):
+        latest[subject_id] = action
+    return {s for s, a in latest.items() if a == ConsentRecord.Action.GRANTED}
+
+
 # --- link de autorizações do titular -------------------------------------------
 
 

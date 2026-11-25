@@ -17,6 +17,7 @@ from .services import (
     grant,
     make_preferences_token,
     revoke,
+    subjects_with_active_grant,
 )
 
 __all__ = [
@@ -31,4 +32,5 @@ __all__ = [
     "grant",
     "make_preferences_token",
     "revoke",
+    "subjects_with_active_grant",
 ]

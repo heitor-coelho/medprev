@@ -11,6 +11,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from modules.accounts.public import Role, current_membership, require_roles
+from modules.crm.public import lead_exists
 from shared.infrastructure.idempotency.decorators import idempotent
 from shared.infrastructure.request import client_ip
 
@@ -167,6 +168,8 @@ class ConsentListCreateView(APIView):
         data = GrantSerializer(data=request.data)
         data.is_valid(raise_exception=True)
         m = current_membership(request)
+        if not lead_exists(m.organization_id, data.validated_data["subject_id"]):
+            raise ValidationError({"subject_id": "Lead não encontrado nesta organização."})
         rec = services.grant(
             organization_id=m.organization_id,
             subject_id=data.validated_data["subject_id"],

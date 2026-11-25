@@ -15,6 +15,7 @@ from modules.consent.models import (
     Purpose,
     Source,
 )
+from modules.crm.models import Lead
 from shared.infrastructure.append_only import AppendOnlyError
 from shared.infrastructure.outbox.models import OutboxEvent
 
@@ -181,7 +182,23 @@ def test_operator_registers_and_revokes_consent(make_org, make_member, client_fo
     text = services.create_text(org.id, **WA, body=BODY, actor_id=uuid.uuid4())
     services.approve_text(text.id, org.id, uuid.uuid4())
     operator = client_for(make_member(org))
-    subject = str(uuid.uuid4())
+    unknown = operator.post(
+        "/api/v1/consents/",
+        {
+            "subject_id": str(uuid.uuid4()),
+            **WA,
+            "evidence_note": "Pediu por e-mail em 12/11 às 10h.",
+        },
+    )
+    assert unknown.status_code == 400  # só lead existente da organização
+    lead = Lead.objects.create(
+        organization_id=org.id,
+        full_name="Dra. Teste",
+        email="t@example.com",
+        email_fingerprint="x",
+        uf="RN",
+    )
+    subject = str(lead.id)
 
     short = operator.post(
         "/api/v1/consents/", {"subject_id": subject, **WA, "evidence_note": "curta"}

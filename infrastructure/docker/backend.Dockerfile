@@ -20,7 +20,9 @@ RUN groupadd --system app && useradd --system --gid app --home /app app
 COPY --from=deps /app/.venv /app/.venv
 ENV PATH="/app/.venv/bin:$PATH" DJANGO_SETTINGS_MODULE=config.settings.production
 COPY --chown=app:app apps/backend/ ./
-RUN DJANGO_SECRET_KEY=build DATABASE_URL=sqlite:// REDIS_URL=redis://x CELERY_BROKER_URL=memory:// \
+# Valores descartáveis só para o collectstatic (a chave é gerada na hora e jogada fora).
+RUN FIELD_ENCRYPTION_KEYS="$(python -c 'import base64,os;print(base64.urlsafe_b64encode(os.urandom(32)).decode())')" \
+    DJANGO_SECRET_KEY=build DATABASE_URL=sqlite:// REDIS_URL=redis://x CELERY_BROKER_URL=memory:// \
     python manage.py collectstatic --noinput
 USER app
 EXPOSE 8000

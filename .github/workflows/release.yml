@@ -1,0 +1,65 @@
+# Publica as imagens de produção no GHCR (multi-arch, ARM da Oracle incluído) e mostra os
+# digests no resumo do job. O deploy na VM usa esses digests (docs/operacao.md > Deploy).
+name: release
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  images:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: names
+        run: |
+          owner="$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')"
+          echo "backend=ghcr.io/$owner/tetomed-backend" >> "$GITHUB_OUTPUT"
+          echo "frontend=ghcr.io/$owner/tetomed-frontend" >> "$GITHUB_OUTPUT"
+      - id: backend
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: infrastructure/docker/backend.Dockerfile
+          target: production
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.names.outputs.backend }}:${{ github.sha }}
+          provenance: true
+          sbom: true
+      - id: frontend
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: infrastructure/docker/frontend.Dockerfile
+          target: production
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.names.outputs.frontend }}:${{ github.sha }}
+          build-args: |
+            NEXT_PUBLIC_BRAND_NAME=${{ vars.NEXT_PUBLIC_BRAND_NAME || 'TetoMed' }}
+            NEXT_PUBLIC_TURNSTILE_SITE_KEY=${{ vars.NEXT_PUBLIC_TURNSTILE_SITE_KEY }}
+          provenance: true
+          sbom: true
+      - name: Digests para o .env.prod
+        run: |
+          {
+            echo "### Cole no .env.prod da VM e rode deploy.sh"
+            echo '```'
+            echo "API_IMAGE=${{ steps.names.outputs.backend }}@${{ steps.backend.outputs.digest }}"
+            echo "FRONTEND_IMAGE=${{ steps.names.outputs.frontend }}@${{ steps.frontend.outputs.digest }}"
+            echo "APP_RELEASE=${{ github.sha }}"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

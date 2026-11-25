@@ -1,0 +1,9 @@
+[Unit]
+Description=TetoMed: checagem de hora em hora
+
+[Timer]
+OnBootSec=10m
+OnUnitActiveSec=1h
+
+[Install]
+WantedBy=timers.target

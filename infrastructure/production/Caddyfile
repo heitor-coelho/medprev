@@ -1,0 +1,52 @@
+# Caddy na frente do app. A Cloudflare fica na frente do Caddy (proxy laranja, SSL "Full (strict)").
+# O certificado de origem é emitido automaticamente pelo Caddy (Let's Encrypt, desafio HTTP).
+{
+	email {$ACME_EMAIL}
+	# Só confia no cabeçalho de IP real vindo da Cloudflare (o firewall já barra o resto).
+	servers {
+		trusted_proxies static 173.245.48.0/20 103.21.244.0/22 103.22.200.0/22 103.31.4.0/22 141.101.64.0/18 108.162.192.0/18 190.93.240.0/20 188.114.96.0/20 197.234.240.0/22 198.41.128.0/17 162.158.0.0/15 104.16.0.0/13 104.24.0.0/14 172.64.0.0/13 131.0.72.0/22 2400:cb00::/32 2606:4700::/32 2803:f800::/32 2405:b500::/32 2405:8100::/32 2a06:98c0::/29 2c0f:f248::/32
+		client_ip_headers CF-Connecting-IP
+	}
+}
+
+www.{$SITE_DOMAIN} {
+	redir https://{$SITE_DOMAIN}{uri} permanent
+}
+
+{$SITE_DOMAIN} {
+	encode zstd gzip
+
+	# API e health direto no Django; o resto (site e painel) no Next.js.
+	@django path /api/* /health/*
+	handle @django {
+		# A documentação da API não fica pública em produção.
+		@docs path /api/v1/docs/* /api/v1/schema/*
+		respond @docs 404
+		reverse_proxy api:8000 {
+			header_up X-Forwarded-Proto https
+		}
+	}
+	handle {
+		reverse_proxy frontend:3000
+	}
+
+	header {
+		-Server
+		Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+	}
+
+	log {
+		output stdout
+		# Sem query string, cookies nem Authorization nos logs.
+		format filter {
+			wrap json
+			fields {
+				request>uri regexp \?.*$ ""
+				request>headers>Cookie delete
+				request>headers>Authorization delete
+				request>headers>X-Csrftoken delete
+				resp_headers>Set-Cookie delete
+			}
+		}
+	}
+}

@@ -13,6 +13,10 @@ CMD ["npm", "run", "dev", "--", "--hostname", "0.0.0.0"]
 
 FROM node:22-alpine AS build
 WORKDIR /app
+# Variáveis NEXT_PUBLIC_* entram no bundle na hora do build.
+ARG NEXT_PUBLIC_BRAND_NAME=TetoMed
+ARG NEXT_PUBLIC_TURNSTILE_SITE_KEY=
+ENV NEXT_PUBLIC_BRAND_NAME=$NEXT_PUBLIC_BRAND_NAME NEXT_PUBLIC_TURNSTILE_SITE_KEY=$NEXT_PUBLIC_TURNSTILE_SITE_KEY
 COPY --from=deps /app/node_modules ./node_modules
 COPY apps/frontend/ ./
 ENV NEXT_TELEMETRY_DISABLED=1

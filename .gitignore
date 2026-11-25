@@ -19,3 +19,6 @@ coverage/
 
 # Agenda local do Celery Beat
 celerybeat-schedule*
+.env.prod
+*.age
+backup-key.txt

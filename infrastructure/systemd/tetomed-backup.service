@@ -1,0 +1,9 @@
+[Unit]
+Description=TetoMed: backup cifrado do PostgreSQL
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/tetomed/repo/infrastructure/scripts/backup.sh
+Nice=10

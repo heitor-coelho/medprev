@@ -284,6 +284,13 @@ DOCUMENT_RETENTION_DAYS = env.int("DOCUMENT_RETENTION_DAYS", default=5 * 365)
 # Formulário público do site (Sprint 5). A organização dona do site recebe os leads.
 PUBLIC_ORGANIZATION_ID = env("PUBLIC_ORGANIZATION_ID", default="")
 LEAD_FORM_MIN_SECONDS = env.int("LEAD_FORM_MIN_SECONDS", default=3)
+# Cloudflare Turnstile no formulário público. Vazio = desligado (desenvolvimento).
+TURNSTILE_SECRET_KEY = env("TURNSTILE_SECRET_KEY", default="")
+
+# Erros no Sentry, sem dados pessoais (shared/infrastructure/observability.py).
+SENTRY_DSN = env("SENTRY_DSN", default="")
+SENTRY_ENVIRONMENT = env("SENTRY_ENVIRONMENT", default="development")
+APP_RELEASE = env("APP_RELEASE", default="")
 LEAD_FORM_MAX_AGE_SECONDS = 2 * 60 * 60
 
 LOGGING_LEVEL = env("LOG_LEVEL", default="INFO")

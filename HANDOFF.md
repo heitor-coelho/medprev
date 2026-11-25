@@ -71,7 +71,15 @@ Especificação original:
 - Testes: fluxo completo do formulário ao e-mail do escritório; sem autorização, nada é enviado;
   URL do WhatsApp sem dados pessoais; menus e rotas desligados em `auto`; protocolo único.
 
-### Sprint 12 — Produção sem babá
+### Sprint 12 — Produção sem babá (concluída em 25/11/2026; deploy real pendente)
+
+Feito: `infrastructure/production/` (compose com digests, Caddyfile, exemplos de `.env.prod` e
+`ops.env`), `infrastructure/scripts/` (setup-vm, deploy, backup, restore, restore-test,
+disk-alert, cloudflare-firewall), `infrastructure/systemd/` (timers), Sentry sem PII, Turnstile,
+`.github/dependabot.yml`, `.github/workflows/release.yml` e o runbook `docs/operacao.md`.
+Validado localmente: imagens de produção, migrate, health, rotas pelo Caddy, CSRF, reinício
+automático após queda e pg_dump/pg_restore. Falta o que depende do Heitor: VM Oracle, domínio,
+Cloudflare, SMTP, buckets, chave age, monitores (seção "Primeiro deploy" do runbook).
 
 Objetivo: o sistema fica no ar e avisa quando algo dá errado, sem ninguém olhando.
 

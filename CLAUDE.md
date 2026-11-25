@@ -132,6 +132,12 @@ docker compose exec -T frontend sh -c 'npm run lint && npm run typecheck && npm 
   só com `LAW_FIRM_SHARING`, retorno "Contratou/Não seguiu" por link assinado, Captados com CSV
   sem contato e auditado, resumo semanal agregado): concluída. Testes antigos rodam em
   `assisted` (settings de teste); os do modo automático ligam `auto` no próprio teste.
+- Sprint 12 (produção sem babá: `infrastructure/production` com compose por digest, Caddy atrás
+  da Cloudflare, firewall só Cloudflare, scripts de deploy/backup cifrado com age/restauração/
+  alertas ntfy, timers systemd, Sentry sem PII em `shared/infrastructure/observability.py`,
+  Turnstile no formulário, Dependabot, workflow `release` para o GHCR, runbook
+  `docs/operacao.md`): concluída. Stack de produção validada localmente (rotas, health, CSRF,
+  reinício automático, dump/restore). O deploy real depende da VM, domínio e contas do Heitor.
 - `docker compose up --build` validado de ponta a ponta em 24/11/2026 (Windows, Docker Desktop 29): 8 serviços saudáveis, migrações e `bootstrap_admin` ok.
 
 ## Próximas sprints
@@ -139,8 +145,9 @@ docker compose exec -T frontend sh -c 'npm run lint && npm run typecheck && npm 
 Escopo atual: **modo automático** (seção 0 do `HANDOFF.md`). O sistema capta, grava com protocolo,
 leva o médico ao WhatsApp do escritório e avisa o escritório por e-mail, sem ninguém operando.
 
-12. Produção sem babá: deploy na Oracle, backups, monitor externo, Sentry, atualizações automáticas,
-    runbook.
+Sprints 11 e 12 concluídas. Próximo passo é operacional (seguir "Primeiro deploy" em
+`docs/operacao.md`) e depende de pessoas: VM Oracle, domínio, Cloudflare, SMTP, aprovação dos
+textos pelo advogado e cadastro do escritório no painel.
 
 Fora de escopo agora: inteligência de mercado, WhatsApp Cloud API para o médico, CRM operado por
 equipe, documentos pelo médico (código existente fica desligado, não apagar).

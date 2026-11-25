@@ -1,7 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import Script from "next/script";
 import { captureAttribution, type Attribution } from "./attribution";
+
+// Cloudflare Turnstile (produção). Sem a chave, o widget não aparece e o backend não exige.
+const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "";
+declare global {
+  interface Window {
+    turnstile?: { reset: () => void };
+  }
+}
 
 type ConsentText = { id: string; version: number; body: string };
 type FormDefinition = {
@@ -86,6 +95,7 @@ export function LeadForm() {
       attribution: attribution.current,
       form_token: form.form_token,
       website: String(data.get("website") ?? ""),
+      turnstile_token: String(data.get("cf-turnstile-response") ?? ""),
     };
     if (form.mode === "auto" && !payload.phone.trim()) {
       setError("Informe o seu WhatsApp.");
@@ -121,6 +131,7 @@ export function LeadForm() {
         return;
       }
       const detail = ((await res.json().catch(() => ({}))) as { detail?: unknown }).detail;
+      window.turnstile?.reset(); // o token só vale uma vez
       setStatus("ready");
       if (res.status === 409) {
         setError(typeof detail === "string" ? detail : "Os textos mudaram. Confira e envie de novo.");
@@ -246,6 +257,13 @@ export function LeadForm() {
           Nenhuma caixa vem marcada, e o conteúdo do site não depende de nenhuma autorização.
         </p>
       </div>
+
+      {TURNSTILE_SITE_KEY && (
+        <>
+          <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js" strategy="afterInteractive" />
+          <div className="cf-turnstile" data-sitekey={TURNSTILE_SITE_KEY} data-language="pt-br" data-size="flexible" />
+        </>
+      )}
 
       {error && (
         <p role="alert" className="rounded-xl bg-[#FBEDE7] px-4 py-3 text-[14.5px] font-semibold text-[#9A3412]">

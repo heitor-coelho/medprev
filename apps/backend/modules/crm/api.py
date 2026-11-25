@@ -9,6 +9,7 @@ from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
+from shared.infrastructure import turnstile
 from shared.infrastructure.idempotency.decorators import idempotent
 from shared.infrastructure.operation_mode import is_auto, mode
 from shared.infrastructure.request import client_ip
@@ -72,6 +73,8 @@ class LeadFormSerializer(serializers.Serializer[dict[str, Any]]):
     form_token = serializers.CharField(max_length=500)
     # Armadilha para robôs: o campo fica escondido e deve chegar vazio.
     website = serializers.CharField(required=False, allow_blank=True, max_length=200)
+    # Cloudflare Turnstile (produção). Vazio quando a verificação está desligada.
+    turnstile_token = serializers.CharField(required=False, allow_blank=True, max_length=4096)
 
 
 class LeadFormView(APIView):
@@ -122,6 +125,11 @@ class LeadCreateView(APIView):
             services.check_form_token(v["form_token"])
         except services.LeadFormError as exc:
             return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+        if not turnstile.verify(v.get("turnstile_token", ""), client_ip(request._request) or ""):
+            return Response(
+                {"detail": "Confirme a verificação de segurança e envie de novo."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
         try:
             lead = self._submit(request, v)
         except services.StaleConsentTextError as exc:

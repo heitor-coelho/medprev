@@ -1,0 +1,31 @@
+# Atualizações de dependências com PR semanal. Segurança chega na hora (alertas do GitHub).
+# Os digests das imagens em infrastructure/production também são atualizados aqui.
+version: 2
+updates:
+  - package-ecosystem: uv
+    directory: /apps/backend
+    schedule: { interval: weekly, day: monday }
+    open-pull-requests-limit: 5
+    groups:
+      python-minor:
+        update-types: [minor, patch]
+
+  - package-ecosystem: npm
+    directory: /apps/frontend
+    schedule: { interval: weekly, day: monday }
+    open-pull-requests-limit: 5
+    groups:
+      npm-minor:
+        update-types: [minor, patch]
+
+  - package-ecosystem: docker
+    directories: [/infrastructure/docker]
+    schedule: { interval: weekly, day: monday }
+
+  - package-ecosystem: docker-compose
+    directory: /infrastructure/production
+    schedule: { interval: weekly, day: monday }
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }

@@ -1,0 +1,7 @@
+[Unit]
+Description=TetoMed: alerta de disco cheio e serviço parado
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/tetomed/repo/infrastructure/scripts/disk-alert.sh

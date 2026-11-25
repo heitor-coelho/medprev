@@ -1,0 +1,6 @@
+# Scripts e units rodam na VM Linux: sempre LF.
+*.sh text eol=lf
+*.service text eol=lf
+*.timer text eol=lf
+Caddyfile text eol=lf
+*.yml text eol=lf

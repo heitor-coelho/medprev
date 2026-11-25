@@ -1,0 +1,10 @@
+[Unit]
+Description=TetoMed: firewall no boot e toda semana (lista de IPs da Cloudflare)
+
+[Timer]
+OnBootSec=2min
+OnCalendar=weekly
+Persistent=true
+
+[Install]
+WantedBy=timers.target

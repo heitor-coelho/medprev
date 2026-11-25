@@ -14,7 +14,7 @@ import { LeadForm } from "@/features/lead-form/lead-form";
 export const metadata: Metadata = {
   title: { absolute: "Médico com mais de um vínculo: INSS acima do teto" },
   description:
-    "Cada vínculo desconta o INSS como se fosse o único. Entenda o teto e peça a avaliação de advogados especializados, com sigilo e sem compromisso.",
+    "Cada vínculo desconta o INSS como se fosse o único. Entenda o teto e peça uma avaliação com advogados parceiros, com sigilo e sem compromisso.",
 };
 
 const section = "py-16 md:py-24";
@@ -59,8 +59,8 @@ function Hero() {
             Trabalha em mais de um hospital? Você pode estar pagando INSS acima do teto.
           </h1>
           <p className="max-w-[34em] text-[19px] text-[#DCE8F4]">
-            Cada vínculo desconta como se fosse o único. Entenda como isso acontece e peça a
-            avaliação de advogados especializados, com sigilo e sem compromisso.
+            Cada vínculo desconta como se fosse o único. Entenda como isso acontece e peça uma
+            avaliação com advogados parceiros, com sigilo e sem compromisso.
           </p>
           <div className="flex flex-wrap gap-3">
             <a href="#verificar" className="inline-flex min-h-[52px] items-center rounded-full bg-white px-[26px] font-semibold text-brand-700">
@@ -82,7 +82,7 @@ const trust: { icon: ReactNode; title: string; text: string }[] = [
   {
     icon: <ScaleIcon />,
     title: "Análise feita por advogados",
-    text: "[ESCRITÓRIO PARCEIRO], OAB/[UF] [Nº]",
+    text: "Nosso consultor leva o seu caso a advogados parceiros",
   },
   {
     icon: <LockIcon />,
@@ -204,7 +204,7 @@ const facts = [
   },
   {
     title: "O excedente não aumenta a aposentadoria",
-    text: "O benefício também é limitado ao teto. O que passou do limite pode ser restituído, se a análise do escritório confirmar.",
+    text: "O benefício também é limitado ao teto. O que passou do limite pode ser restituído, se a análise dos advogados confirmar.",
   },
 ];
 
@@ -293,9 +293,9 @@ function CeilingChart() {
 
 const steps: { icon: ReactNode; title: string; text: string }[] = [
   { icon: <ChatIcon />, title: "Você pede informações", text: "Preenche um formulário de 1 minuto e escolhe por onde quer ser contatado." },
-  { icon: <PersonIcon />, title: "Nossa equipe orienta você", text: "Algumas perguntas sobre seus vínculos e o período que você quer verificar." },
-  { icon: <UploadIcon />, title: "Você envia o CNIS", text: "Por um link seguro, nunca por mensagem. Mostramos como baixar em 5 passos." },
-  { icon: <ScaleIcon size={26} />, title: "Advogados analisam", text: "O escritório parceiro avalia o seu caso e explica, com clareza, se há o que recuperar." },
+  { icon: <PersonIcon />, title: "O consultor fala com você", text: "Pelo WhatsApp: algumas perguntas sobre seus vínculos e o período que você quer verificar." },
+  { icon: <UploadIcon />, title: "Você envia o CNIS", text: "Mostramos como baixar o extrato no Meu INSS em poucos passos." },
+  { icon: <ScaleIcon size={26} />, title: "Advogados analisam", text: "Advogados parceiros avaliam o seu caso, e você recebe a resposta com clareza: se há ou não o que recuperar." },
 ];
 
 function HowItWorks() {
@@ -321,9 +321,9 @@ function HowItWorks() {
         <p className="mt-10 flex items-start gap-3.5 rounded-2xl bg-brand-50 px-[22px] py-5 text-[15px] text-[#2B425B]">
           <InfoIcon />
           <span>
-            A TetoMed organiza o atendimento e os documentos. A análise jurídica e qualquer
-            conclusão são do escritório [ESCRITÓRIO PARCEIRO], OAB/[UF] [Nº]. Ninguém aqui promete
-            resultado.
+            A TetoMed não é escritório de advocacia. Nosso consultor organiza o atendimento e os
+            documentos; a análise jurídica e qualquer conclusão são de advogados parceiros. Ninguém
+            aqui promete resultado.
           </span>
         </p>
       </div>
@@ -428,7 +428,7 @@ const faq = [
   },
   {
     q: "Quem faz a análise?",
-    a: "O escritório [ESCRITÓRIO PARCEIRO], OAB/[UF] [Nº]. A TetoMed organiza o atendimento e os documentos; a análise jurídica é só dos advogados.",
+    a: "Advogados parceiros. O nosso consultor organiza o atendimento e os documentos, mas não é advogado; a análise jurídica é só dos advogados. Se quiser saber quem são, é só pedir.",
   },
   {
     q: "Meus documentos ficam seguros?",

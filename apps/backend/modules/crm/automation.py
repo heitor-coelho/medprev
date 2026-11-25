@@ -31,6 +31,7 @@ from shared.infrastructure.outbox.service import publish_event
 
 from . import events
 from .models import Lead, LeadActivity
+from .services import whatsapp_greeting
 
 logger = logging.getLogger(__name__)
 
@@ -140,8 +141,11 @@ def email_law_firm(organization_id: UUID, lead_id: UUID) -> bool:
         f"UF: {lead.uf}\n"
         f"Campanha: {campaign}\n"
         f"Data: {when}\n\n"
-        f'Ele foi levado ao WhatsApp do escritório com a mensagem "Olá, vim pelo {brand}, '
-        f'protocolo {lead.protocol}". O médico autorizou o envio destes dados ao escritório.\n\n'
+        "Ele foi levado ao WhatsApp de atendimento com a mensagem pronta:\n"
+        f'"{whatsapp_greeting(lead.protocol or "")}"\n'
+        "Se a mensagem não chegar, chame o médico pelo botão em Captados no painel.\n"
+        "O médico autorizou o envio destes dados ao consultor e, para avaliação, aos "
+        "advogados parceiros.\n\n"
         "Depois do atendimento, registre o resultado com um clique (opcional; só números "
         "agregados voltam para nós):\n\n"
         f"Contratou: {_outcome_link(lead.id, 'hired')}\n"

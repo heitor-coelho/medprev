@@ -91,6 +91,7 @@ class SessionExpirySerializer(serializers.Serializer[Any]):
 class MePayloadSerializer(serializers.Serializer[Any]):
     user = MeSerializer()
     operation_mode = serializers.ChoiceField(choices=["auto", "assisted"])
+    consent_admin_can_approve = serializers.BooleanField()
     memberships = MembershipSummarySerializer(many=True)
     active_organization_id = serializers.UUIDField(allow_null=True)
     role = serializers.ChoiceField(choices=Membership.Role.choices, allow_null=True)

@@ -1,6 +1,7 @@
 from typing import Any
 from uuid import UUID
 
+from django.conf import settings
 from django.db.models import QuerySet
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import serializers, status
@@ -128,7 +129,11 @@ class ConsentTextListCreateView(APIView):
 
 
 class ConsentTextApproveView(APIView):
-    permission_classes = [require_roles(Role.LAWYER)]
+    """Advogado aprova; o ADMIN também, se CONSENT_ADMIN_CAN_APPROVE estiver ligado."""
+
+    def get_permissions(self) -> list[Any]:
+        roles = (Role.LAWYER, Role.ADMIN) if settings.CONSENT_ADMIN_CAN_APPROVE else (Role.LAWYER,)
+        return [require_roles(*roles)()]
 
     @extend_schema(request=None, responses=ConsentTextSerializer)
     def post(self, request: Request, pk: UUID) -> Response:

@@ -19,7 +19,7 @@ LIST_LIMIT = 200
 # Situação vista pelo ADMIN no modo automático.
 OUTCOME_LABELS: dict[str, str] = {
     Lead.Stage.NEW: "Sem autorização de envio",
-    Lead.Stage.FORWARDED: "Enviado ao escritório",
+    Lead.Stage.FORWARDED: "Enviado ao consultor",
     Lead.Stage.HIRED: "Contratou",
     Lead.Stage.CLOSED: "Não seguiu",
 }
@@ -84,9 +84,18 @@ def rows(organization_id: UUID, leads: list[Lead]) -> list[dict[str, Any]]:
                 "created_at": lead.created_at,
                 "stage": lead.stage,
                 "stage_label": stage_label(lead.stage),
+                # Só com a autorização de envio (encaminhado): o ADMIN chama no WhatsApp.
+                "whatsapp": _digits(lead.phone) if lead.stage != Lead.Stage.NEW else "",
             }
         )
     return out
+
+
+def _digits(phone: str) -> str:
+    d = "".join(c for c in phone or "" if c.isdigit())
+    if not d:
+        return ""
+    return d if d.startswith("55") and len(d) > 11 else "55" + d
 
 
 def _cell(value: str) -> str:

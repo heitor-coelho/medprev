@@ -23,15 +23,17 @@ DRAFTS = [
     (
         Purpose.LAW_FIRM_SHARING,
         Channel.NONE,
-        # Rascunho com base na LGPD (arts. 7º, I, 8º, 9º e 18). O advogado completa o nome e a
-        # OAB do escritório e aprova; sem aprovação, nada disso vale em produção.
-        "Autorizo o TetoMed a enviar meu nome, meu WhatsApp, meu e-mail (se eu informar), meu "
-        "estado e o protocolo deste pedido ao escritório de advocacia parceiro [NOME DO "
-        "ESCRITÓRIO, OAB/UF nº ____], com a única finalidade de o escritório entrar em contato "
-        "comigo para avaliar minha situação de contribuições ao INSS. Os dados não serão usados "
-        "para outro fim nem repassados a terceiros. Posso revogar esta autorização a qualquer "
-        "momento, sem custo, pelos canais indicados na Política de Privacidade "
-        "(Lei 13.709/2018, arts. 7º, I, 8º e 18).",
+        # Rascunho com base na LGPD (arts. 7º, I, 8º, 9º e 18). Modelo atual: um consultor (não
+        # advogado) atende pelo WhatsApp e leva o caso a advogados parceiros. Preencha o
+        # responsável pelos dados antes de aprovar.
+        "Autorizo [NOME OU RAZÃO SOCIAL, CPF/CNPJ] (TetoMed) a usar meu nome, meu WhatsApp, meu "
+        "e-mail (se eu informar), meu estado e o protocolo deste pedido para que um consultor do "
+        "TetoMed fale comigo pelo WhatsApp sobre minhas contribuições ao INSS, e a compartilhar "
+        "esses dados e os documentos que eu enviar com advogados parceiros, apenas para que "
+        "avaliem o meu caso. O consultor não é advogado. Meus dados não serão usados para outro "
+        "fim nem repassados a mais ninguém, e posso pedir a qualquer momento o nome dos advogados "
+        "que os receberam. Posso revogar esta autorização quando quiser, sem custo, pelos canais "
+        "da Política de Privacidade (Lei 13.709/2018, arts. 7º, I, 8º, 9º e 18).",
     ),
     (
         Purpose.SERVICE_CONTACT,

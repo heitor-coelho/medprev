@@ -14,6 +14,7 @@ interface Row {
   created_at: string;
   stage: string;
   stage_label: string;
+  whatsapp: string;
 }
 
 const PERIODS = [
@@ -24,7 +25,7 @@ const PERIODS = [
 ] as const;
 const STAGES = [
   ["", "Todas as situações"],
-  ["FORWARDED", "Enviado ao escritório"],
+  ["FORWARDED", "Enviado ao consultor"],
   ["HIRED", "Contratou"],
   ["CLOSED", "Não seguiu"],
   ["NEW", "Sem autorização de envio"],
@@ -40,6 +41,16 @@ const when = (iso: string) =>
   new Date(iso).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
 
 /** Médicos captados no modo automático. Exporta CSV sem nome, telefone ou e-mail. */
+/** Primeira mensagem quando o médico não chegou a mandar a dele pelo site. */
+function firstMessage(fullName: string, protocol: string) {
+  const first = fullName.trim().split(/s+/).find((w) => !/^(dra?|dr).?$/i.test(w)) ?? "";
+  return (
+    `Olá, ${first}! Aqui é do TetoMed. Recebemos o seu pedido pelo site (protocolo ${protocol}) ` +
+    "sobre as contribuições ao INSS acima do teto. Sou o consultor que vai acompanhar você. " +
+    "Posso te fazer algumas perguntas rápidas por aqui?"
+  );
+}
+
 export function Captured() {
   const [days, setDays] = useState(30);
   const [stage, setStage] = useState("");
@@ -80,7 +91,7 @@ export function Captured() {
     <div className="px-7 py-6 max-sm:px-4">
       <PageHeader
         title="Captados"
-        lead="Médicos que pediram contato pelo site. O escritório recebe cada um por e-mail e atende pelo WhatsApp."
+        lead="Médicos que pediram contato pelo site. Cada pedido chega por e-mail; se o médico não mandou a mensagem, chame pelo botão do WhatsApp."
         action={
           <button
             type="button"
@@ -133,7 +144,7 @@ export function Captured() {
           <table className="w-full min-w-[720px] text-sm">
             <thead>
               <tr className="border-b border-line text-left text-muted">
-                {["Protocolo", "Nome", "UF", "Campanha / origem", "Data", "Situação"].map((h) => (
+                {["Protocolo", "Nome", "UF", "Campanha / origem", "Data", "Situação", ""].map((h) => (
                   <th key={h} className="px-4 py-3 font-semibold">
                     {h}
                   </th>
@@ -150,6 +161,18 @@ export function Captured() {
                   <td className="px-4 py-3 tabular-nums">{when(r.created_at)}</td>
                   <td className="px-4 py-3">
                     <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${TONE[r.stage] ?? "bg-soft"}`}>{r.stage_label}</span>
+                  </td>
+                  <td className="px-4 py-3 text-right">
+                    {r.whatsapp && (
+                      <a
+                        href={`https://wa.me/${r.whatsapp}?text=${encodeURIComponent(firstMessage(r.full_name, r.protocol))}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-9 items-center whitespace-nowrap rounded-full bg-[#1F8F4E] px-3.5 text-xs font-semibold text-white hover:bg-[#187A42]"
+                      >
+                        Chamar no WhatsApp
+                      </a>
+                    )}
                   </td>
                 </tr>
               ))}

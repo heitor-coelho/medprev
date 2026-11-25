@@ -286,6 +286,9 @@ PUBLIC_ORGANIZATION_ID = env("PUBLIC_ORGANIZATION_ID", default="")
 LEAD_FORM_MIN_SECONDS = env.int("LEAD_FORM_MIN_SECONDS", default=3)
 # Verificação em duas etapas no painel. Ligada por padrão (o painel mostra dados pessoais).
 MFA_REQUIRED = env.bool("MFA_REQUIRED", default=True)
+# Sem advogado no painel, o ADMIN aprova os textos de autorização e assume a responsabilidade
+# (fica registrado quem aprovou). Desligado por padrão: o padrão é o advogado aprovar.
+CONSENT_ADMIN_CAN_APPROVE = env.bool("CONSENT_ADMIN_CAN_APPROVE", default=False)
 # Cloudflare Turnstile no formulário público. Vazio = desligado (desenvolvimento).
 TURNSTILE_SECRET_KEY = env("TURNSTILE_SECRET_KEY", default="")
 

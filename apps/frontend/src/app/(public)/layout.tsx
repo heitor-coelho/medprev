@@ -17,7 +17,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
     <>
       <div className="bg-brand-800 text-[13.5px] text-[#CFE0F1]">
         <div className={`${wrap} py-2`}>
-          Análise jurídica feita por advogados especializados. Seus dados protegidos pela LGPD.
+          Atendimento por consultor e análise jurídica por advogados parceiros. Seus dados protegidos pela LGPD.
         </div>
       </div>
 
@@ -79,8 +79,8 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
         <div className="border-t border-[#2A3A4C]">
           <div className={`${wrap} flex flex-wrap justify-between gap-4 py-5 text-[13px]`}>
             <span>
-              [RAZÃO SOCIAL] · CNPJ [Nº] · Análises jurídicas por [ESCRITÓRIO PARCEIRO], OAB/[UF]
-              [Nº]
+              [NOME OU RAZÃO SOCIAL] · CPF/CNPJ [Nº] · Não somos escritório de advocacia: a análise
+              jurídica é feita por advogados parceiros.
             </span>
             <span className="text-[#7F8EA0]">Fotos: Pexels</span>
           </div>

@@ -37,6 +37,7 @@ def _me_payload(request: Request, user: User | None = None) -> dict[str, Any]:
         "role": active.role if active else None,
         "session_expires_at": request.session.get_expiry_date().isoformat(),
         "operation_mode": mode(),
+        "consent_admin_can_approve": settings.CONSENT_ADMIN_CAN_APPROVE,
     }
 
 

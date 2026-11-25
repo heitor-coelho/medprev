@@ -14,7 +14,7 @@ const LABELS: Record<string, string> = {
   "SERVICE_CONTACT/EMAIL": "Contato sobre a sua solicitação por e-mail",
   "SERVICE_CONTACT/WHATSAPP": "Mensagens pelo WhatsApp sobre a sua solicitação",
   "SERVICE_CONTACT/PHONE": "Ligações sobre a sua solicitação",
-  "LAW_FIRM_SHARING/NONE": "Encaminhamento dos seus dados ao escritório parceiro",
+  "LAW_FIRM_SHARING/NONE": "Envio dos seus dados ao consultor e aos advogados parceiros",
   "EDUCATIONAL_CONTENT/EMAIL": "Conteúdos educativos por e-mail",
 };
 

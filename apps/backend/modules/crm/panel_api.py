@@ -294,6 +294,7 @@ class CapturedRowOut(serializers.Serializer[Any]):
     created_at = serializers.DateTimeField()
     stage = serializers.CharField()
     stage_label = serializers.CharField()
+    whatsapp = serializers.CharField()
 
 
 class CapturedOut(serializers.Serializer[Any]):
@@ -310,7 +311,7 @@ CAPTURED_PARAMS = [
 
 
 class CapturedListView(APIView):
-    """Médicos captados, com protocolo e situação (ADMIN). Sem telefone e e-mail."""
+    """Médicos captados, com protocolo e situação (ADMIN). WhatsApp só dos encaminhados."""
 
     permission_classes = [require_roles(Role.ADMIN)]
 

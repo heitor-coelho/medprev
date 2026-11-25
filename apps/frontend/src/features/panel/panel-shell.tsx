@@ -28,7 +28,7 @@ const NAV: { href: string; label: string; roles: Role[]; modes?: Mode[] }[] = [
   { href: "/painel/indicadores", label: "Indicadores", roles: ["ADMIN", "OPERATOR", "ANALYST"] },
   { href: "/painel/leads", label: "Leads", roles: ["ADMIN", "OPERATOR", "LAWYER"], modes: ["assisted"] },
   { href: "/painel/casos", label: "Casos do escritório", roles: ["ADMIN", "OPERATOR", "LAWYER"], modes: ["assisted"] },
-  { href: "/painel/escritorio", label: "Escritório parceiro", roles: ["ADMIN"] },
+  { href: "/painel/escritorio", label: "Atendimento", roles: ["ADMIN"] },
   { href: "/painel/campanhas", label: "Campanhas", roles: ["ADMIN", "OPERATOR", "LAWYER", "ANALYST"] },
   { href: "/painel/textos", label: "Textos de autorização", roles: ["ADMIN", "OPERATOR", "LAWYER", "ANALYST"] },
 ];

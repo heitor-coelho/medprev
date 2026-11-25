@@ -177,6 +177,20 @@ def test_only_admin_creates_and_only_lawyer_approves_texts(make_org, make_member
     assert approved.json()["status"] == "APPROVED"
 
 
+def test_admin_approves_only_when_enabled(make_org, make_member, client_for, settings):
+    org = make_org()
+    member = make_member(org, Membership.Role.ADMIN)
+    admin = client_for(member)
+    payload = {"purpose": "SERVICE_CONTACT", "channel": "WHATSAPP", "body": BODY}
+    text_id = admin.post("/api/v1/consent-texts/", payload).json()["id"]
+    assert admin.get("/api/v1/auth/me/").json()["consent_admin_can_approve"] is False
+    settings.CONSENT_ADMIN_CAN_APPROVE = True
+    assert admin.get("/api/v1/auth/me/").json()["consent_admin_can_approve"] is True
+    approved = admin.post(f"/api/v1/consent-texts/{text_id}/approve/")
+    assert approved.status_code == 200
+    assert ConsentText.objects.get(pk=text_id).approved_by == member.user_id
+
+
 def test_operator_registers_and_revokes_consent(make_org, make_member, client_for):
     org = make_org()
     text = services.create_text(org.id, **WA, body=BODY, actor_id=uuid.uuid4())

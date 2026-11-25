@@ -100,7 +100,10 @@ def test_submission_returns_protocol_and_whatsapp_link_without_personal_data(sit
     url = urlsplit(data["whatsapp_url"])
     assert (url.scheme, url.netloc, url.path) == ("https", "wa.me", f"/{FIRM_WHATSAPP}")
     text = parse_qs(url.query)["text"][0]
-    assert text == f"Olá, vim pelo TetoMed, protocolo {data['protocol']}"
+    assert text == (
+        "Olá! Acabei de enviar meu pedido pelo site do TetoMed. "
+        f"Meu protocolo é {data['protocol']}."
+    )
     for personal in ("Helena", "Martins", "98765", "4321", "RN"):
         assert personal not in data["whatsapp_url"]
     lead = Lead.objects.get()
@@ -234,6 +237,12 @@ def test_captured_list_and_csv_without_contact_data(site, admin, client, make_me
     listing = admin.get("/api/v1/leads/captured/?days=7").json()
     assert listing["total"] == 1
     assert listing["results"][0]["protocol"] == lead.protocol
+    # Encaminhado: o ADMIN pode chamar no WhatsApp; sem autorização de envio, não.
+    digits = "55" + "".join(c for c in lead.phone if c.isdigit())
+    expected = digits if lead.stage == Lead.Stage.FORWARDED else ""
+    assert listing["results"][0]["whatsapp"] == expected
+    Lead.objects.filter(pk=lead.pk).update(stage=Lead.Stage.NEW)
+    assert admin.get("/api/v1/leads/captured/?days=7").json()["results"][0]["whatsapp"] == ""
 
     res = admin.get("/api/v1/leads/captured.csv")
     assert res.status_code == 200

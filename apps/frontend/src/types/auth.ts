@@ -21,4 +21,5 @@ export interface Me {
   role: Role | null;
   session_expires_at: string;
   operation_mode: "auto" | "assisted";
+  consent_admin_can_approve: boolean;
 }

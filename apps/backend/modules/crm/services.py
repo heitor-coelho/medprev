@@ -121,12 +121,19 @@ def form_definition() -> FormDefinition:
     )
 
 
+def whatsapp_greeting(protocol: str) -> str:
+    return (
+        f"Olá! Acabei de enviar meu pedido pelo site do {settings.BRAND_NAME}. "
+        f"Meu protocolo é {protocol}."
+    )
+
+
 def whatsapp_url(organization_id: UUID, protocol: str) -> str | None:
-    """Link wa.me do escritório com a mensagem pronta: só marca e protocolo, nenhum dado pessoal."""
+    """Link wa.me do atendimento com a mensagem pronta: só marca e protocolo, sem dado pessoal."""
     contact = law_firm_contact(organization_id)
     if contact is None:
         return None
-    text = f"Olá, vim pelo {settings.BRAND_NAME}, protocolo {protocol}"
+    text = whatsapp_greeting(protocol)
     return f"https://wa.me/{contact.whatsapp_number}?text={quote(text)}"
 
 

@@ -89,7 +89,7 @@ export const consentLabel: Record<string, string> = {
   "SERVICE_CONTACT/EMAIL": "Contato por e-mail",
   "SERVICE_CONTACT/WHATSAPP": "WhatsApp",
   "SERVICE_CONTACT/PHONE": "Telefone",
-  "LAW_FIRM_SHARING/NONE": "Encaminhar ao escritório",
+  "LAW_FIRM_SHARING/NONE": "Envio ao consultor e advogados parceiros",
   "EDUCATIONAL_CONTENT/EMAIL": "Conteúdos por e-mail",
 };
 

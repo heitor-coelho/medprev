@@ -52,8 +52,8 @@ export function LawFirmSettings() {
   return (
     <div className="px-7 py-6 max-sm:px-4">
       <PageHeader
-        title="Escritório parceiro"
-        lead="O médico é levado a este WhatsApp com o protocolo, e cada pedido chega por e-mail a estes endereços."
+        title="Atendimento"
+        lead="Quem atende os médicos. O médico é levado a este WhatsApp com o protocolo, e cada pedido chega por e-mail a estes endereços."
       />
       {error && <Notice tone="error">{error}</Notice>}
       {saved && <Notice tone="ok">Dados salvos. O próximo pedido já usa estes contatos.</Notice>}
@@ -65,7 +65,7 @@ export function LawFirmSettings() {
             <Notice tone="warn">Enquanto isto estiver vazio, o formulário do site fica indisponível.</Notice>
           )}
           <label className="grid gap-1.5 text-sm font-semibold">
-            Nome do escritório
+            Nome de quem atende
             <input name="name" required maxLength={200} defaultValue={data.name} className={field} />
           </label>
           <label className="grid gap-1.5 text-sm font-semibold">

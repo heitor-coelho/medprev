@@ -197,7 +197,7 @@ export function LeadForm() {
     <form onSubmit={onSubmit} className={card} noValidate={false}>
       {form.preview && (
         <p className="rounded-xl bg-[#FFF5DE] px-4 py-3 text-[13.5px] font-semibold text-[#7A4D00]">
-          Prévia de desenvolvimento: textos de autorização em rascunho, ainda não aprovados pelo advogado.
+          Prévia de desenvolvimento: textos de autorização em rascunho, ainda não aprovados.
         </p>
       )}
       <Field id="lf-nome" label="Nome completo">
@@ -282,7 +282,7 @@ export function LeadForm() {
         disabled={status === "sending"}
         className="inline-flex min-h-[52px] items-center justify-center rounded-full bg-brand-700 px-[26px] font-semibold text-white hover:bg-brand-800 disabled:opacity-60"
       >
-        {status === "sending" ? "Enviando…" : auto ? "Enviar e falar com o escritório" : "Enviar solicitação"}
+        {status === "sending" ? "Enviando…" : auto ? "Enviar e falar no WhatsApp" : "Enviar solicitação"}
       </button>
     </form>
   );
@@ -323,7 +323,7 @@ function Consent({
   );
 }
 
-/** Depois do envio (modo automático): mostra o protocolo e leva ao WhatsApp do escritório. */
+/** Depois do envio (modo automático): mostra o protocolo e leva ao WhatsApp do atendimento. */
 function GoToWhatsApp({ protocol, url, className }: { protocol: string; url: string; className: string }) {
   const [seconds, setSeconds] = useState(2);
 
@@ -349,7 +349,7 @@ function GoToWhatsApp({ protocol, url, className }: { protocol: string; url: str
         <p className="font-mono text-[28px] font-bold tracking-[0.08em] text-ink">{protocol}</p>
       </div>
       <p className="text-muted">
-        Agora é só falar com o escritório parceiro no WhatsApp. A mensagem já vai pronta com o
+        Agora é só falar com o nosso consultor no WhatsApp. A mensagem já vai pronta com o
         protocolo; é só tocar em enviar.
       </p>
       <a

@@ -51,7 +51,7 @@ export function ConsentTexts() {
     <div className="px-7 py-6 max-sm:px-4">
       <PageHeader
         title="Textos de autorização"
-        lead="São os textos que o médico lê ao marcar cada caixa do formulário. Só valem depois de aprovados por um advogado, e um texto aprovado nunca muda: alterar cria uma nova versão."
+        lead="São os textos que o médico lê ao marcar cada caixa do formulário. Só valem depois de aprovados, e um texto aprovado nunca muda: alterar cria uma nova versão. Fica registrado quem aprovou cada versão."
       />
       {error && <Notice tone="error">{error}</Notice>}
       {texts && missing.length > 0 && (
@@ -70,7 +70,7 @@ export function ConsentTexts() {
               purpose={purpose}
               channel={channel}
               texts={texts.filter((t) => t.purpose === purpose && t.channel === channel)}
-              canApprove={me.role === "LAWYER"}
+              canApprove={me.role === "LAWYER" || (me.role === "ADMIN" && me.consent_admin_can_approve)}
               canCreate={me.role === "ADMIN"}
               onChanged={reload}
             />

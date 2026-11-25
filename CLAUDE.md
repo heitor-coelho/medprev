@@ -1,5 +1,7 @@
 # CLAUDE.md — contexto do projeto
 
+> Primeira vez aqui? Leia `HANDOFF.md` antes de tudo: tem o histórico, o negócio e a tarefa inicial.
+
 MedPrev é o **nome interno**. A marca pública vem de `BRAND_NAME` (padrão TetoMed; ADR-012),
 porque já existe uma empresa de saúde chamada Medprev.
 

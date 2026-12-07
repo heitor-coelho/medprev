@@ -29,7 +29,7 @@ jobs:
           echo "backend=ghcr.io/$owner/tetomed-backend" >> "$GITHUB_OUTPUT"
           echo "frontend=ghcr.io/$owner/tetomed-frontend" >> "$GITHUB_OUTPUT"
       - id: backend
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: infrastructure/docker/backend.Dockerfile
@@ -40,7 +40,7 @@ jobs:
           provenance: true
           sbom: true
       - id: frontend
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: infrastructure/docker/frontend.Dockerfile

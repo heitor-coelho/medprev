@@ -89,7 +89,7 @@ services:
       retries: 10
 
   rabbitmq:
-    image: rabbitmq:4.1-management-alpine@sha256:19bac62d099ea56adab85d2e8f88e1e79d61442c94a215e859e2f8f52c733b18
+    image: rabbitmq:4.2-management-alpine@sha256:3c183621981f7b5535650833a7bb7abf79fcce7dec753bf31ff7d1d221fce2c2
     restart: unless-stopped
     logging: *logging
     environment:
